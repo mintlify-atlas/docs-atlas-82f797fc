@@ -1,0 +1,165 @@
+---
+title: "Contributing"
+description: "How to contribute to Coursemology: branching, pull requests, code conventions, and community resources."
+---
+
+Coursemology is open-source and welcomes contributions. Whether you are fixing a bug, improving documentation, or building a new feature, this guide covers the conventions and workflow the team follows.
+
+## Before You Start
+
+Full contributing guidelines — including branching strategy, commit message conventions, and review expectations — have been moved to the project Wiki:
+
+- **[Contributor's Guide (Wiki)](https://github.com/Coursemology/coursemology2/wiki)**
+- **[Contributing on React (Wiki)](https://github.com/Coursemology/coursemology2/wiki/Contributing-on-React)**
+
+Please read the relevant Wiki pages before submitting a pull request.
+
+## Contribution Workflow
+
+<Steps>
+  <Step title="Find something to work on">
+    Browse the [GitHub issue tracker](https://github.com/Coursemology/coursemology2/issues) for open issues. Issues tagged `good first issue` or `help wanted` are good starting points. If you want to work on something not listed, open an issue first to discuss it.
+  </Step>
+  <Step title="Fork and clone the repository">
+    Fork [Coursemology/coursemology2](https://github.com/Coursemology/coursemology2) on GitHub, then clone your fork:
+
+    ```sh
+    git clone https://github.com/<your-username>/coursemology2.git
+    cd coursemology2
+    git submodule update --init --recursive
+    ```
+  </Step>
+  <Step title="Create a feature branch">
+    Branch off from `master`:
+
+    ```sh
+    git checkout -b my-feature-or-fix
+    ```
+
+    Use a descriptive branch name that reflects what the change does.
+  </Step>
+  <Step title="Make your changes">
+    Follow the code conventions described below. Ensure your changes are covered by tests (both RSpec for Ruby changes and Jest for TypeScript/React changes).
+  </Step>
+  <Step title="Run linting and tests locally">
+    **Ruby:**
+    ```sh
+    bundle exec rubocop
+    RAILS_ENV=test bundle exec rspec
+    ```
+
+    **JavaScript/TypeScript:**
+    ```sh
+    # From the client/ directory
+    yarn lint
+    yarn check-types
+    yarn test
+    ```
+  </Step>
+  <Step title="Open a pull request">
+    Push your branch to your fork and open a pull request against the `master` branch of `Coursemology/coursemology2`. Fill in the PR description explaining what the change does and why. Link to the relevant issue if one exists.
+
+    The CI pipeline (CircleCI) will run automatically on your PR. All checks must pass before the PR can be merged.
+  </Step>
+</Steps>
+
+## Code Conventions
+
+### Ruby / Rails
+
+Coursemology uses [RuboCop](https://rubocop.org/) for Ruby style enforcement. The key rules are:
+
+| Convention | Rule |
+|---|---|
+| Line length | Max 120 characters |
+| String literals | Single quotes |
+| Method length | Max 15 lines |
+| Dot position | Trailing (chain dots go at end of line) |
+| Class/module children | Compact style (`class Foo::Bar`) |
+| Exception | `raise` only, not `fail` |
+
+Run the linter before committing:
+
+```sh
+bundle exec rubocop
+```
+
+Auto-correct safe offences:
+
+```sh
+bundle exec rubocop -a
+```
+
+### JavaScript / TypeScript
+
+ESLint (Airbnb config + TypeScript rules) and Prettier enforce code style. Key conventions:
+
+| Convention | Rule |
+|---|---|
+| Components | Arrow function components only |
+| JSX props | Must be sorted alphabetically |
+| Return types | Explicit return types required on all functions (TypeScript) |
+| `any` | Forbidden in TypeScript files |
+| Object shapes | Use `interface`, not `type` |
+| Import order | Packages → internal aliases → side effects → relative |
+| Console | Only `console.warn`, `console.error`, `console.info` |
+| Line length | Warn at 125 characters |
+
+Run linting from the `client/` directory:
+
+```sh
+yarn lint
+```
+
+Auto-fix and reformat:
+
+```sh
+yarn lint-fix
+```
+
+### Styling (Frontend)
+
+All styling must use Tailwind CSS utility classes. Do not use inline styles, MUI's `sx` prop, raw CSS, Sass, or `styled-components`. See the [Frontend Development](development/frontend) page for the full set of styling guidelines.
+
+## Pull Request Conventions
+
+- Keep PRs focused on a single concern. Large, multi-feature PRs are harder to review and more likely to introduce conflicts.
+- Write a clear PR description: what changed, why, and how to test it.
+- Include screenshots or screen recordings for UI changes.
+- Ensure all CI checks pass. Reviewers will not merge a PR with failing tests or lint errors.
+- Respond to review comments in a timely manner. If you disagree with a comment, explain your reasoning clearly.
+- Squash fixup commits before merging if requested, but do not rewrite history on shared branches.
+
+## Issue Tracker
+
+Report bugs and suggest features on the [GitHub issue tracker](https://github.com/Coursemology/coursemology2/issues).
+
+When reporting a bug, include:
+- Steps to reproduce
+- Expected behaviour
+- Actual behaviour
+- Browser and OS (for frontend issues)
+- Relevant logs or error messages
+
+## Community
+
+Join the Coursemology Slack to ask questions, discuss features, or get help from core developers:
+
+**[Join Slack](https://coursemology-slack.herokuapp.com/)**
+
+The Slack community is also the best place to coordinate on larger contributions before you start coding.
+
+## NUS Computing FYP Students
+
+If you are a student from NUS Computing looking for a Final Year Project related to Coursemology, please check with [Prof Ben Leong](http://www.comp.nus.edu.sg/~bleong/).
+
+Coursemology is currently supported by the [AI Centre for Educational Technologies (AICET)](https://www.aicet.aisingapore.org/) at the National University of Singapore.
+
+<CardGroup cols={2}>
+  <Card title="Development Setup" href="development/setup">
+    Get your local environment running before contributing.
+  </Card>
+  <Card title="Testing" href="development/testing">
+    How to write and run tests for your changes.
+  </Card>
+</CardGroup>

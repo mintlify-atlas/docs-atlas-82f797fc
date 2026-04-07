@@ -1,0 +1,191 @@
+---
+title: 'User Management'
+description: 'Manage users at the system, instance, and course level, including roles, invitations, and deletion.'
+keywords: ['users', 'roles', 'admin', 'invite', 'instance user', 'course user', 'permissions']
+---
+
+Coursemology organizes user management into three distinct scopes: the entire platform (system level), a single institution or organization (instance level), and an individual course (course level). Each scope has its own set of roles and management tools.
+
+## User roles overview
+
+<Tabs>
+  <Tab title="System roles">
+    System roles are stored on the `User` record and apply platform-wide.
+
+    | Role | Value | Description |
+    |---|---|---|
+    | **Normal** | `0` | Standard user account with no elevated privileges |
+    | **Administrator** | `1` | Full access to the system admin panel and all instances |
+
+    System admins can view and update any user's system role from the system admin panel.
+  </Tab>
+  <Tab title="Instance roles">
+    Instance roles are stored on the `InstanceUser` join record and are scoped to a single instance.
+
+    | Role | Value | Description |
+    |---|---|---|
+    | **Normal** | `0` | Regular member of the instance; can enroll in courses |
+    | **Instructor** | `1` | Elevated role; typically used for course creators |
+    | **Administrator** | `2` | Full access to the instance admin panel |
+
+    A user can have different roles in different instances. The default role when a user joins an instance is `normal`.
+  </Tab>
+  <Tab title="Course roles">
+    Course roles are stored on the `CourseUser` join record and are scoped to a single course.
+
+    | Role | Description |
+    |---|---|
+    | **Student** | Default role; can submit assessments, view course content |
+    | **Teaching assistant** | Can grade assessments, view all submissions |
+    | **Manager** | Can manage course content, settings, and users (except owners) |
+    | **Owner** | Full control over the course, including deletion |
+    | **Observer** | Read-only staff access; can view all content but cannot grade or modify |
+
+    Staff roles (teaching assistant, manager, owner, observer) have elevated permissions compared to students. Managers and owners can modify course settings; observers can view but not change anything.
+  </Tab>
+</Tabs>
+
+## System-level user management
+
+System admins access global user management at `/admin/users`. This view lists all human users across every instance.
+
+### Searching and filtering users
+
+The user list supports:
+- **Search** by name or email address
+- **Filter by role** — normal or administrator
+- **Filter by activity** — show only users active in the past 7 days
+
+Each user row displays their name, email addresses, system role, and a summary of the instances and courses they belong to.
+
+### Updating a user's system role
+
+<Steps>
+  <Step title="Find the user">
+    Use the search field in the system admin users list to locate the user by name or email.
+  </Step>
+  <Step title="Edit the user">
+    Click the edit action on the user's row.
+  </Step>
+  <Step title="Change the role">
+    Select the new role — **Normal** or **Administrator** — from the role dropdown.
+  </Step>
+  <Step title="Save">
+    Click **Update**. The change takes effect immediately.
+  </Step>
+</Steps>
+
+<Warning>
+Promoting a user to system administrator grants them unrestricted access to every instance and every course on the platform. Grant this role only to trusted platform operators.
+</Warning>
+
+### Deleting a user (system level)
+
+Deleting a user from the system admin panel permanently removes the user account and all associated `InstanceUser` records across every instance. This is a destructive action that cannot be undone.
+
+<Warning>
+Deleting a user at the system level removes them from all instances and courses. Their submissions, grading, and activity records may also be affected. Consider demoting or deactivating instead if you need to restrict access.
+</Warning>
+
+## Instance-level user management
+
+Instance admins access their user list from the instance admin panel under **Users**. This view is scoped to members of the current instance only.
+
+### Searching and filtering
+
+The instance user list supports:
+- **Search** by name
+- **Filter by role** — normal, instructor, or administrator
+- **Filter by activity** — show only users active in the past 7 days
+
+### Updating an instance user's role
+
+<Steps>
+  <Step title="Find the user">
+    Search by name in the instance admin users list.
+  </Step>
+  <Step title="Edit the user">
+    Click the edit action on the user's row.
+  </Step>
+  <Step title="Change the role">
+    Select the new instance role — **Normal**, **Instructor**, or **Administrator**.
+  </Step>
+  <Step title="Save">
+    Click **Update**. The change takes effect immediately.
+  </Step>
+</Steps>
+
+### Removing a user from an instance
+
+Clicking delete on an instance user removes only their membership in this instance — their global user account and memberships in other instances are not affected.
+
+## Inviting users to an instance
+
+Instance admins can invite new users to join their instance by email. Invited users receive an email with a link to create their account and join the instance.
+
+<Steps>
+  <Step title="Open the invite form">
+    In the instance admin panel, go to **Users** and click **Invite Users**.
+  </Step>
+  <Step title="Add invitations">
+    For each person you want to invite, provide:
+    - **Name** — the user's display name
+    - **Email** — the email address to send the invitation to
+    - **Role** — the instance role to assign on acceptance (normal, instructor, or administrator)
+
+    You can add multiple rows to invite several people at once.
+  </Step>
+  <Step title="Send invitations">
+    Click **Invite**. The system sends an invitation email to each address. The result summary shows:
+    - How many new invitations were created
+    - Any addresses that were already instance members (not re-invited)
+    - Any duplicate entries in the submitted list
+  </Step>
+</Steps>
+
+### Viewing pending invitations
+
+Navigate to the **Invitations** tab in the instance admin users area to see all pending invitations. Each entry shows the invitee's name, email, assigned role, and invitation status.
+
+### Resending invitations
+
+If an invitee hasn't received or acted on their invitation, you can resend it.
+
+- **Resend a single invitation**: click the resend action on an individual invitation row.
+- **Resend all pending invitations**: click **Resend All Invitations** to retry every outstanding, unconfirmed invitation.
+
+Only invitations that are retryable and not yet confirmed will be resent.
+
+### Canceling an invitation
+
+To cancel an invitation before it is accepted, click the delete action on the invitation row. The invitation link becomes invalid immediately.
+
+## Course-level user management
+
+Course managers and owners manage their course membership from within the course itself, not from the admin panel.
+
+### Role permissions comparison
+
+| Action | Student | Teaching assistant | Manager | Owner |
+|---|---|---|---|---|
+| View course content | Yes | Yes | Yes | Yes |
+| Submit assessments | Yes | Yes | Yes | Yes |
+| Grade submissions | No | Yes | Yes | Yes |
+| Manage course content | No | No | Yes | Yes |
+| Manage course settings | No | No | Yes | Yes |
+| Manage users | No | No | Yes | Yes |
+| Delete the course | No | No | No | Yes |
+| View all submissions (observer mode) | No | Yes | Yes | Yes |
+
+<Note>
+The **observer** role gives read-only staff access — observers can view all course content and submissions but cannot grade or make changes. This is useful for quality reviewers or co-instructors from partner institutions.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Instance Management" href="admin/instance-management">
+    Learn about instances, role requests, and instance-level components.
+  </Card>
+  <Card title="Course Settings" href="admin/course-settings">
+    Configure course-level settings, components, and notifications.
+  </Card>
+</CardGroup>

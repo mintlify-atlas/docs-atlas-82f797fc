@@ -1,0 +1,181 @@
+---
+title: "Lesson Plan"
+description: "Organize course content on a timeline using milestones, events, personal timelines, and multiple reference schedules in Coursemology."
+keywords: ["lesson plan", "timeline", "milestones", "events", "personal times", "reference timeline", "deadlines", "time zones"]
+---
+
+The lesson plan is the central timeline for a course. It aggregates all time-sensitive content — assessments, surveys, videos, and events — into a single chronological view. Educators use it to structure the course schedule; students use it to track what is due and when.
+
+---
+
+## Lesson plan items
+
+Every item that appears in the lesson plan is backed by a **lesson plan item** record. The lesson plan item stores the shared scheduling fields used across all content types:
+
+| Field | Description |
+|---|---|
+| **Title** | The display name of the item in the lesson plan. |
+| **Start at** | When the item opens and becomes accessible to students. |
+| **End at** | The submission or access deadline. |
+| **Bonus end at** | Optional early-submission deadline. Items with time bonus EXP require this to be set. |
+| **Base EXP** | Experience points awarded on completion. |
+| **Time bonus EXP** | Additional EXP for completing before the bonus deadline. |
+| **Published** | Whether the item is visible to students. |
+
+The following content types appear in the lesson plan automatically when they are created:
+
+- **Assessments** (including autograded and manually graded)
+- **Surveys**
+- **Videos**
+- **Events** (dedicated lesson plan events, not tied to other content)
+- **Milestones** (used to group items into sections)
+
+---
+
+## Milestones
+
+Milestones are visual dividers that group related items in the lesson plan. They do not require submission and carry no EXP.
+
+<Steps>
+  <Step title="Create a milestone">
+    In the lesson plan view, click **New Milestone**. Enter a title (e.g. "Week 1", "Module 2: Recursion") and a start date.
+  </Step>
+  <Step title="Arrange items under milestones">
+    Lesson plan items whose start date falls after a milestone's date and before the next milestone's date are grouped visually under that milestone in the timeline.
+  </Step>
+</Steps>
+
+<Tip>
+  Use milestones to reflect your course's weekly or modular structure. Students see the milestone headers and can orient themselves within the course progression at a glance.
+</Tip>
+
+---
+
+## Events
+
+Events are standalone lesson plan items that represent scheduled activities not captured by other content types — for example, a live lecture, a lab session, or an external exam.
+
+<Steps>
+  <Step title="Create an event">
+    Click **New Event** in the lesson plan. Fill in the **title**, **event type**, optional **location**, and schedule (start date and optional end date).
+  </Step>
+  <Step title="Set event type">
+    The **event type** field is a free-text label (e.g. "Lecture", "Tutorial", "Lab"). It is used for display only and does not affect system behavior.
+  </Step>
+</Steps>
+
+Events appear in the lesson plan timeline alongside assessments and videos. They do not carry EXP and do not require student action.
+
+---
+
+## Reference timelines
+
+A **reference timeline** defines a set of dates for all lesson plan items. Every course has one default reference timeline, but educators can create additional timelines to accommodate different cohorts of students.
+
+### Default timeline
+
+The default reference timeline applies to all students who are not explicitly assigned to a different one. Its dates are the "canonical" schedule for the course.
+
+### Creating additional reference timelines
+
+<Steps>
+  <Step title="Go to Reference Timelines">
+    Navigate to **Course Settings → Reference Timelines** (or the Reference Timelines page in the sidebar if enabled).
+  </Step>
+  <Step title="Add a timeline">
+    Click **New Reference Timeline** and give it a title (e.g. "Part-time cohort", "External students").
+  </Step>
+  <Step title="Set dates for each item">
+    For each lesson plan item, enter the alternative start/end dates for this timeline. Items without an explicit entry on a non-default timeline fall back to the default timeline's dates.
+  </Step>
+  <Step title="Assign students">
+    From **Course Users**, set each student's **Reference Timeline** to the appropriate timeline. Students on a non-default timeline see the dates for their assigned timeline throughout the course.
+  </Step>
+</Steps>
+
+<Note>
+  There can only be one default reference timeline per course. Non-default timelines must have a title; the default timeline's title is optional.
+</Note>
+
+---
+
+## Personal timelines
+
+Personal timelines allow the system (or staff) to assign individual, per-student deadlines that override the reference timeline for specific items.
+
+### When personal times are set
+
+Personal times are created in two ways:
+
+1. **Self-directed learning algorithm**: when the course uses a self-directed or adaptive timeline algorithm, the system automatically computes personalized deadlines for each student based on their learning pace. These are stored as personal time records.
+2. **Manual staff override**: staff can manually set a personal deadline for a specific student on a specific item from the student's lesson plan view.
+
+### How personal times work
+
+- A personal time record stores a `start_at`, optional `end_at`, and optional `bonus_end_at` for a specific (student, lesson plan item) pair.
+- When resolving which date to show a student, the system checks for a personal time first. If one exists, it takes precedence over the reference timeline.
+- If no personal time exists, the reference timeline date (or the default reference timeline as a fallback) is used.
+
+<Tabs>
+  <Tab title="Student view">
+    Students always see their effective dates — either their personal time or their reference timeline date, depending on which applies. There is no separate "personal timeline" view; the main lesson plan and assessment list simply show the relevant date.
+  </Tab>
+  <Tab title="Staff view">
+    Staff see the course's reference timeline dates in the lesson plan. To view or edit a specific student's personal times, navigate to that student's profile and open their personal timeline.
+  </Tab>
+</Tabs>
+
+---
+
+## Timeline algorithm
+
+The **default timeline algorithm** is a course-level setting that determines how personal times are generated for new students.
+
+| Algorithm | Behavior |
+|---|---|
+| **Fixed** | All students follow the reference timeline. No personal times are generated automatically. This is the default. |
+| **FOMO** | Personal timelines are generated to nudge students who are falling behind, creating urgency by surfacing upcoming items earlier. |
+| **Stragglers** | Personalized timelines targeted at students who are consistently late to submit, giving them adjusted deadlines. |
+| **OTOT** (Own Time, Own Target) | Fully self-directed mode. The system generates personalized deadlines for each student based on their individual activity and learning pace. |
+
+Set the algorithm in **Course Settings → General** (under the timeline settings). You can also configure the **advance start at duration** — the number of days in advance that students can access upcoming items before their personal start date.
+
+---
+
+## Time zones and deadline management
+
+<AccordionGroup>
+  <Accordion title="Course time zone">
+    Each course has an optional **time zone** setting. When set, all dates and times in the course are displayed to users in that time zone, regardless of each user's local browser time zone.
+
+    Set the course time zone in **Course Settings → General**. This is especially useful for courses with international students where a canonical course time zone (e.g. "Asia/Singapore") prevents ambiguity.
+  </Accordion>
+  <Accordion title="Bonus deadlines">
+    If an item has a non-zero **time bonus EXP**, it must also have a **bonus end at** date. Students who submit before this date receive the time bonus in addition to the base EXP. Students who submit after this date (but before the end date) receive only the base EXP.
+  </Accordion>
+  <Accordion title="Item visibility and self-directed advance access">
+    Normally, students cannot access a lesson plan item before its start date. When **advance start at duration** is configured, students on self-directed timelines can access items up to that many days before their personal start date. This gives faster students the ability to work ahead.
+  </Accordion>
+  <Accordion title="Closing reminder emails">
+    For assessments and videos with end dates, Coursemology can send a closing reminder email to students who have not yet submitted. Enable this in **Course Settings → Emails** under the relevant component's notification settings.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Assessments" href="/features/assessments" icon="clipboard-list">
+    Assessments are the primary lesson plan items. Configure EXP, time limits, and conditions.
+  </Card>
+  <Card title="Courses" href="/features/courses" icon="book-open">
+    Set the course time zone and default timeline algorithm in course settings.
+  </Card>
+  <Card title="Gamification" href="/features/gamification" icon="trophy">
+    EXP and time bonus EXP are configured per lesson plan item.
+  </Card>
+  <Card title="Forums & Videos" href="/features/forums-and-videos" icon="video">
+    Videos appear in the lesson plan with open dates and optional EXP.
+  </Card>
+</CardGroup>

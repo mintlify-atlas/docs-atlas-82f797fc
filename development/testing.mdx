@@ -1,0 +1,231 @@
+---
+title: "Testing"
+description: "Running Ruby/Rails RSpec tests, Jest JavaScript tests, and the CircleCI CI pipeline for Coursemology."
+---
+
+Coursemology has two test suites: an RSpec suite for the Ruby/Rails backend (in `spec/`) and a Jest suite for the React/TypeScript frontend (co-located in `client/app/`). End-to-end feature specs that drive the full browser UI use Capybara on top of RSpec.
+
+## Ruby / Rails Tests (RSpec)
+
+### Structure
+
+The `spec/` directory mirrors the main `app/` structure:
+
+```
+spec/
+├── controllers/      # Controller specs
+├── factories/        # FactoryBot factory definitions
+├── features/         # Full-stack Capybara browser tests
+├── fixtures/         # Static file fixtures
+├── helpers/          # View helper specs
+├── jobs/             # Background job specs
+├── libraries/        # Library/utility specs
+├── mailers/          # Mailer specs
+├── models/           # Model specs
+├── notifiers/        # Notifier specs
+├── services/         # Service object specs
+├── support/          # Shared examples, helpers, and setup
+├── uploaders/        # CarrierWave uploader specs
+├── rails_helper.rb   # Rails-specific RSpec config
+└── spec_helper.rb    # Core RSpec config
+```
+
+Key gems used in testing:
+
+| Gem | Purpose |
+|---|---|
+| `rspec-rails ~> 6` | RSpec test framework for Rails |
+| `factory_bot_rails` | Test data factories |
+| `capybara` | Browser-level integration testing |
+| `capybara-screenshot` | Screenshots on test failure |
+| `shoulda-matchers` | Additional model/controller matchers |
+| `email_spec` | Matchers for testing emails |
+| `bullet` | Detects N+1 query problems during tests |
+| `simplecov` + `simplecov-lcov` | Code coverage reporting |
+
+### Running RSpec Tests
+
+**1. Set up the test database first:**
+
+```sh
+RAILS_ENV=test bundle exec rake db:setup
+```
+
+**2. Ensure the Keycloak authentication server is running** (see `authentication/README.md`).
+
+**3. Run the full test suite:**
+
+```sh
+RAILS_ENV=test bundle exec rspec
+```
+
+**4. Run a specific spec file:**
+
+```sh
+RAILS_ENV=test bundle exec rspec spec/models/course_spec.rb
+```
+
+**5. Run specs in parallel (using `parallel_tests`):**
+
+```sh
+RAILS_ENV=test bundle exec parallel_rspec spec/
+```
+
+### Feature Specs (Full-Stack Browser Tests)
+
+Feature specs in `spec/features/` require the React frontend to be built and served as static assets. Before running them:
+
+<Steps>
+  <Step title="Install Google Chrome or Chromium">
+    Capybara uses Chrome/Chromium via Selenium for browser automation.
+  </Step>
+  <Step title="Create the client test environment file">
+    ```sh
+    cp client/env.test client/.env.test
+    ```
+  </Step>
+  <Step title="Build the frontend test bundle">
+    Run from the `client/` directory:
+    ```sh
+    yarn build:test
+    ```
+  </Step>
+  <Step title="Start the dirt-cheap-rocket static server">
+    Download the binary from the [dirt-cheap-rocket GitHub repository](https://github.com/coursemology/dirt-cheap-rocket), then run from the **repository root**:
+    ```sh
+    DCR_CLIENT_PORT=3200 DCR_SERVER_PORT=7979 DCR_PUBLIC_PATH='/static' DCR_ASSETS_DIR='./client/build' node path/to/dirt-cheap-rocket.cjs
+    ```
+  </Step>
+  <Step title="Run the feature specs">
+    ```sh
+    RAILS_ENV=test bundle exec rspec spec/features/
+    ```
+  </Step>
+</Steps>
+
+### Testing Pitfalls to Avoid
+
+<Warning>
+**Avoid fixed sleeps.** Methods like `wait_for_field_debouncing` are inherently flaky — they sleep for a set duration and then assume the page has updated. Always prefer Capybara's built-in waiting matchers (`have_text`, `have_selector`, etc.) which poll until the condition is met or the timeout is reached.
+</Warning>
+
+**Prefer async-aware assertions:**
+
+```ruby
+# ❌ Flaky: fixed sleep, then a non-waiting assertion
+wait_for_field_debouncing
+expect(all('.course').count).to eq(1)
+
+# ✅ Reliable: Capybara waits until the condition is satisfied
+within find('div.MuiTableContainer-root') do
+  expect(page).to have_text(course_to_search.title)
+  expect(page.first('tbody')).to have_selector('tr', count: 1)
+end
+```
+
+**Watch out for paginated table tests.** Tests do not clean up database records between scenarios. If a test asserts on a specific count of rows in a paginated table, records from earlier test runs can push expected records to page 2 and cause false failures. Create records with a unique prefix per run and filter the table accordingly.
+
+**Page animations** can interfere with Capybara's element targeting (coordinates are recorded before the animation completes). In cases where an animation cannot be avoided, a short sleep is the current workaround, but use it only when necessary.
+
+## JavaScript / TypeScript Tests (Jest)
+
+### Structure
+
+JavaScript tests live alongside the source code they test in `__test__/` subdirectories or as `.test.ts` / `.test.tsx` files. The test setup is in `client/app/__test__/setup.js`.
+
+Jest is configured in `client/jest.config.js`:
+
+- **Test environment:** `jsdom` (browser-like DOM)
+- **Transform:** Babel for JS/JSX/TS/TSX
+- **Module aliases:** Mirrors webpack aliases (`api`, `lib`, `course`, `store`, `bundles`, etc.)
+- **Mocks:** CSS/SCSS imports are mocked; SVG/asset imports return stub values
+- **Serializers:** `enzyme-to-json` for snapshot tests
+
+Testing libraries used:
+
+| Library | Purpose |
+|---|---|
+| `jest` | Test runner and assertion framework |
+| `@testing-library/react` | Component rendering and queries |
+| `@testing-library/user-event` | User interaction simulation |
+| `@testing-library/jest-dom` | Custom DOM matchers |
+| `axios-mock-adapter` | Mock Axios HTTP requests |
+| `jest-localstorage-mock` | Mock `localStorage` |
+| `jest-canvas-mock` | Mock canvas APIs |
+| `enzyme` | Component rendering (legacy; prefer Testing Library) |
+
+### Running Jest Tests
+
+Run from the `client/` directory:
+
+<CodeGroup>
+```sh Run all tests
+yarn test
+```
+
+```sh Run with coverage
+yarn testci
+```
+
+```sh Run a specific file
+yarn test -- path/to/Component.test.tsx
+```
+
+```sh Run matching test names
+yarn test -- --testNamePattern="submits form"
+```
+</CodeGroup>
+
+<Note>
+Tests run with `TZ=Asia/Singapore` to ensure consistent timezone behaviour across environments.
+</Note>
+
+### ESLint Rules for Tests
+
+Test files have additional ESLint rules enforced via `eslint-plugin-jest`:
+
+| Rule | Effect |
+|---|---|
+| `jest/no-disabled-tests` | `.skip` tests are not allowed |
+| `jest/no-focused-tests` | `.only` tests are not allowed |
+| `jest/prefer-to-be` | Use `toBe` instead of `toEqual` for primitives |
+| `jest/prefer-spy-on` | Use `jest.spyOn` rather than replacing methods directly |
+| `jest/no-done-callback` | Use `async/await` instead of the `done` callback |
+
+## CI Pipeline (CircleCI)
+
+Coursemology uses CircleCI for continuous integration. The pipeline is defined in `.circleci/config.yml`.
+
+### Executors
+
+| Executor | Docker Image | Purpose |
+|---|---|---|
+| `node` | `cimg/node:22.22.0` | JavaScript linting and testing |
+| `ruby_with_postgres` | `cimg/ruby:3.3.5-browsers` + `pgvector/pgvector:pg16` + `cimg/redis:7.2.3` | Ruby testing |
+
+### Pipeline Steps
+
+The CI pipeline:
+
+1. **Checks out the repository** including all Git submodules.
+2. **Installs and caches dependencies** (Ruby via Bundler, Node.js via Yarn).
+3. **Builds the React frontend** (`yarn build:test`) and caches the output.
+4. **Builds and starts the Keycloak authentication server** using Docker.
+5. **Runs database setup** (`bundle exec rake db:setup`).
+6. **Starts a static file server** (dirt-cheap-rocket) to serve the built frontend for feature specs.
+7. **Runs the RSpec test suite** with parallel workers.
+8. **Runs Jest tests** with coverage collection.
+9. **Uploads coverage reports to Codecov** via the `codecov/codecov` orb.
+
+### Code Coverage
+
+Coverage is collected for both Ruby (via SimpleCov + LCOV) and JavaScript (via `babel-plugin-istanbul`). Reports are uploaded to [Codecov](https://codecov.io/gh/Coursemology/coursemology2). The Codecov configuration is in `.codecov.yml`.
+
+<CardGroup cols={2}>
+  <Card title="Backend Development" href="development/backend">
+    RSpec factories, model specs, and service object patterns.
+  </Card>
+  <Card title="Contributing" href="development/contributing">
+    How to submit pull requests and follow code conventions.
+  </Card>
+</CardGroup>

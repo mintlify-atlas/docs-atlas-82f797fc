@@ -1,0 +1,70 @@
+---
+title: "Introduction"
+description: "Coursemology is an open-source gamified learning management system built on Ruby on Rails and React, designed to make learning more engaging through game mechanics and structured course delivery."
+keywords: ["coursemology", "lms", "learning management system", "gamification", "open source", "rails", "react"]
+---
+
+Coursemology is an open-source gamified learning platform that enables educators to increase student engagement and make learning fun. It is actively maintained and deployed at [coursemology.org](https://coursemology.org), and is available for self-hosted deployment under the MIT license.
+
+## What is Coursemology?
+
+Coursemology combines a full-featured learning management system with gamification mechanics — experience points, achievements, and leaderboards — to motivate students and reward consistent participation. It is built on a Rails 7.2 API backend and a React + TypeScript frontend, with Keycloak handling identity and access management.
+
+The platform supports multi-tenancy, so a single deployment can host multiple independent institutions or organizations, each with their own courses, users, and configuration.
+
+## Key capabilities
+
+**Courses and assessments**
+Create structured courses with lessons, programming assessments, quizzes, and manually graded submissions. Assessments support multiple question types including multiple choice, code answers, scribing, and voice responses.
+
+**Gamification**
+Award experience points for completing assignments, unlock achievements, and display course leaderboards. These mechanics are configurable per course and integrate directly into the grading workflow.
+
+**AI tools and integrations**
+Coursemology integrates with Codaveri for AI-assisted code feedback, RAG-Wise for retrieval-augmented generation on course materials, and Scholaistic for intelligent tutoring. These are optional, modular integrations.
+
+**Forums and video tools**
+Discussion forums support threaded conversations per course. Video tools allow instructors to embed video content with synchronized statistics tracking.
+
+**Lesson planning**
+A chronological lesson plan view lets instructors organize course materials, set unlock conditions, and manage publication schedules with support for multiple reference timelines and personalized student deadlines.
+
+## Who is Coursemology for?
+
+- **Educators** who want to deliver structured courses with automated grading and student engagement tracking.
+- **Institutions** deploying a self-hosted LMS with full control over data and configuration.
+- **Developers** extending or contributing to an active open-source Rails + React codebase.
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Authentication | Keycloak (OpenID Connect) |
+| Backend | Ruby 3.3.5, Rails 7.2.2.1 |
+| Frontend | React 18, TypeScript, MUI, Tailwind CSS |
+| Database | PostgreSQL 16 with PGVector |
+| Background jobs | Redis + Sidekiq |
+| Asset bundling | Webpack 5 |
+
+## License and community
+
+Coursemology is licensed under the [MIT License](https://github.com/Coursemology/coursemology2/blob/master/LICENSE). Contributions are welcome — the project is hosted on GitHub and accepts pull requests against the issue tracker.
+
+The project was made possible by teaching development grants from the National University of Singapore and is currently supported by the [AI Centre for Educational Technologies](https://www.aicet.aisingapore.org/).
+
+## Explore the documentation
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Set up a local development environment with Keycloak, Rails, and the React client.
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture">
+    Understand how the three components connect and communicate.
+  </Card>
+  <Card title="Courses" icon="book-open" href="/features/courses">
+    Create and manage courses, enroll students, and publish materials.
+  </Card>
+  <Card title="Assessments" icon="clipboard-check" href="/features/assessments">
+    Build assessments with multiple question types and automated grading.
+  </Card>
+</CardGroup>

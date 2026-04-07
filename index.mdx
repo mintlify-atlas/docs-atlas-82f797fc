@@ -1,97 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Welcome to Coursemology"
+description: "An open-source gamified learning management platform that helps educators create engaging courses with assessments, achievements, and AI-assisted tools."
 ---
 
-## Setting up
+Coursemology is a full-featured, open-source learning management system built on Ruby on Rails and React. It combines structured course delivery with gamification mechanics — experience points, achievements, and leaderboards — to keep students motivated and engaged.
 
-Get your documentation site up and running in minutes.
+Whether you're an educator setting up your first course or a developer deploying Coursemology for your institution, this documentation will guide you through everything you need.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Set up Coursemology and create your first course in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Architecture" icon="layer-group" href="/architecture">
+    Understand how Coursemology's Rails backend, React frontend, and Keycloak auth fit together.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Core Features" icon="star" href="/features/courses">
+    Explore courses, assessments, gamification, forums, videos, and more.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="AI & Integrations" icon="brain" href="/integrations/codaveri">
+    Leverage Codaveri auto-grading, RAG Wise knowledge retrieval, and Scholaistic AI.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do with Coursemology
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Create courses" icon="book-open" href="/features/courses">
+    Organize content with announcements, materials, and structured lesson plans.
+  </Card>
+  <Card title="Design assessments" icon="clipboard-check" href="/features/assessments">
+    Build quizzes, coding assignments, and auto-graded submissions.
+  </Card>
+  <Card title="Gamify learning" icon="trophy" href="/features/gamification">
+    Award experience points, unlock achievements, and display leaderboards.
+  </Card>
+  <Card title="Run discussions" icon="comments" href="/features/forums-and-videos">
+    Host forums and annotatable video lectures for richer engagement.
+  </Card>
+  <Card title="Plan lessons" icon="calendar" href="/features/lesson-plan">
+    Schedule content with personal timelines and reference milestones.
+  </Card>
+  <Card title="Administer instances" icon="server" href="/admin/instance-management">
+    Manage multi-tenant instances, users, and system-wide settings.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Set up the platform">
+    Follow the [quickstart guide](/quickstart) to install dependencies and run Coursemology locally.
+  </Step>
+  <Step title="Create your first course">
+    Log in as an administrator, navigate to **Courses**, and click **New Course** to get started.
+  </Step>
+  <Step title="Add students and content">
+    Invite students via email, create assessments, and organize your material into lesson plan items.
+  </Step>
+  <Step title="Enable gamification">
+    Configure experience points, define achievement conditions, and turn on the leaderboard from course settings.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Coursemology is MIT-licensed and actively maintained. Contributions are welcome — see the [Development guide](/development/contributing) to get involved.
+</Note>

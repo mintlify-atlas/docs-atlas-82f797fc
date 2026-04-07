@@ -1,0 +1,269 @@
+---
+title: "Backend Development"
+description: "Rails application structure, architectural patterns, background jobs, and database conventions for Coursemology."
+---
+
+Coursemology's backend is a [Ruby on Rails](https://rubyonrails.org/) 7.2 application that serves JSON APIs consumed by the React frontend. It uses PostgreSQL 16 with the PGVector extension for vector similarity search (used in AI/RAG features), and Redis for caching and background job queuing.
+
+## Application Structure
+
+The Rails app lives in `app/` at the repository root. Key directories:
+
+```
+app/
+├── controllers/        # Request handling and routing logic
+│   ├── course/         # Course-scoped controllers
+│   ├── system/         # System/admin controllers
+│   ├── user/           # User-scoped controllers
+│   └── concerns/       # Shared controller behaviour
+├── models/             # ActiveRecord models
+│   ├── course/         # Course-related models (assessments, lessons, etc.)
+│   ├── instance/       # Instance-level models
+│   ├── user/           # User and email models
+│   └── concerns/       # Shared model behaviour (mixins)
+├── services/           # Business logic service objects
+│   ├── course/         # Course-scoped services
+│   ├── instance/       # Instance-scoped services
+│   ├── user/           # User-scoped services
+│   └── authentication/ # Auth-related services
+├── jobs/               # Background jobs (Sidekiq)
+├── mailers/            # Action Mailer email classes
+├── notifiers/          # Notification logic
+├── views/              # Slim templates and jbuilder JSON views
+└── uploaders/          # CarrierWave file upload definitions
+```
+
+The `spec/` directory mirrors this structure for tests.
+
+## Multi-Tenancy Architecture
+
+Coursemology is a multi-tenant platform built on the `acts_as_tenant` gem. The hierarchy is:
+
+```
+Instance (tenant)
+  └── Course
+        └── CourseUser (enrollment)
+              └── Assessments, Lessons, Forums, etc.
+```
+
+- Each **Instance** is an isolated tenant (e.g., a university or organisation) with its own set of courses.
+- Each **Course** contains all learning content: assessments, lessons, videos, forums, and achievements.
+- **CourseUser** is the join model linking a `User` to a `Course` with a specific role (student, teaching assistant, manager, owner).
+
+The default host for tenancy resolution is configured in `config/application.rb`:
+
+```ruby
+config.x.default_host = 'your_domain.com'
+```
+
+## Controllers
+
+Controllers follow standard Rails conventions and are namespaced by scope:
+
+- `Course::*` controllers handle all course-scoped requests under `/courses/:course_id/`.
+- `System::*` controllers handle platform administration.
+- `User::*` controllers handle user profile and settings.
+
+Most controllers respond with JSON using jbuilder view templates (`.json.jbuilder`) or `render json:`. Slim templates (`.html.slim`) are used for the initial HTML shell that bootstraps the React frontend.
+
+## Models and Concerns
+
+Models use concerns extensively to share behaviour across the hierarchy. Common concerns found in `app/models/concerns/` include traits for:
+
+- Soft deletion and archival
+- Read/unread status tracking (`unread` gem)
+- Creator/updater stamping (`activerecord-userstamp` gem)
+- State machine workflows (`workflow` gem)
+
+The `Course` and `Instance` models use `settings_on_rails` for per-record key-value settings (a Coursemology-fork of the gem).
+
+Multiple table inheritance for polymorphic question types is handled with the `active_record-acts_as` gem.
+
+## Services Layer
+
+Business logic that doesn't belong in a model or controller is extracted into service objects under `app/services/`. Services are plain Ruby classes, typically following the pattern:
+
+```ruby
+# app/services/course/some_service.rb
+class Course::SomeService
+  def initialize(course, user)
+    @course = course
+    @user = user
+  end
+
+  def execute
+    # perform the business operation
+  end
+end
+```
+
+Notable service namespaces:
+
+- `Course::` — Learning content operations (assessment submissions, duplication, etc.)
+- `Instance::` — Tenant-level administration
+- `User::` — User account management
+- `Authentication::` — Keycloak / OIDC integration
+
+External API integrations each have dedicated service objects:
+- `CodaveriAsyncApiService` — Codaveri code evaluation
+- `RagWise::*` — RAG-based AI services
+- `ScholaiasticApiService` — Scholaistic integration
+- `SidekiqApiService` — Background job monitoring
+
+## Background Jobs
+
+Coursemology uses [Sidekiq](https://sidekiq.org/) with [Sidekiq-Cron](https://github.com/ondrejbartas/sidekiq-cron) for background processing. Jobs live in `app/jobs/`:
+
+| Job | Purpose |
+|---|---|
+| `ConsolidatedItemEmailJob` | Sends reminder emails for items about to start; scheduled to run once per hour via cron |
+| `VideoStatisticUpdateJob` | Processes and persists video watch statistics |
+| `ReadMarksCleanUpJob` | Cleans up stale read-mark records |
+| `UserEmailDatabaseCleanupJob` | Removes orphaned user email records |
+| `Course::*` | Various course-level background operations |
+
+Cron schedule configuration is in `config/schedule.yml`. The Sidekiq initializer is at `config/initializers/sidekiq.rb`.
+
+To run Sidekiq locally:
+
+```sh
+bundle exec sidekiq
+```
+
+## Database
+
+### PostgreSQL with PGVector
+
+The database is PostgreSQL 16. The PGVector extension enables vector column types and similarity search operators, used by the RAG (Retrieval-Augmented Generation) features.
+
+Key gems for database interaction:
+
+| Gem | Purpose |
+|---|---|
+| `pg` | PostgreSQL adapter |
+| `pgvector` | PGVector column and query support |
+| `neighbor` | Vector similarity search helpers |
+| `activerecord-import` | Bulk insert operations |
+| `active_record_upsert` | Postgres upsert with validations |
+| `kaminari` | Pagination |
+
+### Migrations and Seeds
+
+```sh
+# Create and seed the database (development)
+bundle exec rake db:setup
+
+# Run pending migrations
+bundle exec rake db:migrate
+
+# Seed only
+bundle exec rake db:seed
+
+# Reset the database
+bundle exec rake db:reset
+
+# Test database setup
+RAILS_ENV=test bundle exec rake db:setup
+```
+
+The seed file (`db/seeds.rb`) is excluded from RuboCop checks and creates the default user (`test@example.org`) and a default instance.
+
+## API Structure
+
+Rails serves JSON responses that the React frontend consumes. Responses are built with:
+
+- **jbuilder** (`.json.jbuilder` view files) for structured JSON responses
+- `render json:` with serialised objects for simpler endpoints
+
+CORS is configured via `rack-cors` to allow the webpack dev server on a different port to make API requests. Authentication is handled via Keycloak JWTs, verified with the `keycloak` and `jwt` gems.
+
+Authorization uses [CanCanCan](https://github.com/CanCanCommunity/cancancan) — abilities are defined in `app/models/ability.rb`.
+
+## Key Gems
+
+<Tabs>
+  <Tab title="Core Framework">
+    | Gem | Purpose |
+    |---|---|
+    | `rails ~> 7.2.2` | Web framework |
+    | `pg` | PostgreSQL adapter |
+    | `puma` | App server |
+    | `rack-cors` | Cross-origin resource sharing |
+    | `jbuilder` | JSON API views |
+    | `slim-rails` | Slim HTML templating |
+  </Tab>
+  <Tab title="Auth & Authorization">
+    | Gem | Purpose |
+    |---|---|
+    | `devise 4.9.4` | Authentication base |
+    | `devise-multi_email` | Multi-email support |
+    | `keycloak` | Keycloak OIDC integration |
+    | `jwt` | JWT verification |
+    | `cancancan` | Role-based authorization |
+  </Tab>
+  <Tab title="Background Jobs">
+    | Gem | Purpose |
+    |---|---|
+    | `sidekiq ~> 7.3.10` | Background job processing |
+    | `sidekiq-cron` | Cron-scheduled jobs |
+    | `redis-rails` | Redis adapter for caching and sessions |
+    | `globalid` | URI identifiers for model instances |
+  </Tab>
+  <Tab title="Files & Processing">
+    | Gem | Purpose |
+    |---|---|
+    | `carrierwave ~> 3` | File uploads |
+    | `mini_magick` | Image processing via ImageMagick |
+    | `rubyzip` | ZIP file creation/reading |
+    | `nokogiri` | XML/HTML parsing |
+    | `pdf-reader` | PDF text extraction |
+    | `docx` | DOCX document parsing |
+  </Tab>
+  <Tab title="AI & RAG">
+    | Gem | Purpose |
+    |---|---|
+    | `pgvector` | Vector column type for embeddings |
+    | `neighbor` | Nearest-neighbour search |
+    | `langchainrb` | LangChain Ruby integration |
+    | `ruby-openai` | OpenAI API client |
+  </Tab>
+</Tabs>
+
+## Code Style
+
+Coursemology uses [RuboCop](https://rubocop.org/) for Ruby code style enforcement. The configuration is in `.rubocop.yml` (inheriting from `.rubocop.unhound.yml`).
+
+Key rules:
+
+| Rule | Setting |
+|---|---|
+| Max line length | 120 characters |
+| Max method length | 15 lines (arrays, hashes, and heredocs count as one) |
+| Max ABC size | 20 |
+| String literals | Single quotes enforced |
+| Dot position | Trailing (method chain dots go at end of line) |
+| Class/module children | Compact style (`class Foo::Bar`) |
+| Exception handling | `raise` only (not `fail`) |
+
+RuboCop is excluded from `bin/`, `db/seeds.rb`, `db/schema.rb`, `db/migrate/*`, and `client/**/*`.
+
+To run the linter:
+
+```sh
+bundle exec rubocop
+```
+
+To auto-correct offences:
+
+```sh
+bundle exec rubocop -a
+```
+
+<CardGroup cols={2}>
+  <Card title="Testing" href="development/testing">
+    RSpec test structure, running specs, factories, and CI pipeline.
+  </Card>
+  <Card title="Frontend Development" href="development/frontend">
+    React + TypeScript client structure and styling guidelines.
+  </Card>
+</CardGroup>

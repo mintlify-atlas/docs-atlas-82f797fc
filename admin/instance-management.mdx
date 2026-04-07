@@ -1,0 +1,151 @@
+---
+title: 'Instance Management'
+description: 'Manage instances (tenants) in Coursemology, including creation, configuration, announcements, and component settings.'
+keywords: ['instance', 'tenant', 'multi-tenancy', 'admin', 'instance admin', 'system admin']
+---
+
+In Coursemology, an **instance** is a top-level tenant — think of it as a self-contained deployment for a university, organization, or department. Each instance has its own host domain, its own set of users and courses, and its own configuration. Multiple instances can run on the same Coursemology installation, fully isolated from one another.
+
+## Roles and access levels
+
+Coursemology has two administrative levels that govern who can manage instances.
+
+| Role | Scope | Capabilities |
+|---|---|---|
+| **System admin** | Entire platform | Create, update, and delete any instance; view all users across all instances; manage system-wide announcements |
+| **Instance admin** | One instance | Manage users within their instance; manage instance announcements; enable/disable components; view all courses within the instance |
+| **Normal user** | One or more instances | Enroll in courses; request elevated roles |
+
+<Note>
+System admin accounts are rare and typically reserved for platform operators. Instance admins are the day-to-day administrators for individual universities or organizations.
+</Note>
+
+## The default instance
+
+Every Coursemology installation ships with a **default instance** (ID `0`). This instance is always present and cannot be deleted. Its host is determined by the `config.x.default_host` setting in `config/application.rb`:
+
+```ruby
+config.x.default_host = 'your_domain.com'
+```
+
+When a request arrives and no other instance matches the host, Coursemology falls back to the default instance. All standard deployments serve users through this default instance unless additional tenants are configured.
+
+<Tip>
+If you are running a single-institution deployment, you only need the default instance. Additional instances are useful when you want separate host domains for different faculties or partner organizations.
+</Tip>
+
+## Creating an instance
+
+Only system admins can create new instances.
+
+<Steps>
+  <Step title="Open the system admin panel">
+    Navigate to `/admin` on your Coursemology installation. This area is only accessible to system admins.
+  </Step>
+  <Step title="Go to Instances">
+    Select **Instances** from the system admin navigation. The list shows all existing instances with their user counts and course counts.
+  </Step>
+  <Step title="Create a new instance">
+    Click **New Instance** and fill in:
+    - **Name** — a human-readable label (maximum 255 characters), displayed in admin lists
+    - **Host** — the fully qualified domain name that this instance will respond to (e.g. `cs.university.edu`), maximum 255 characters. Must be a valid hostname and unique across all instances (case-insensitive).
+  </Step>
+  <Step title="Save">
+    Click **Create**. Coursemology validates the hostname format and uniqueness before saving. After creation, the Keycloak redirect URI list is updated automatically to include the new host.
+  </Step>
+</Steps>
+
+<Warning>
+The host you enter must be a resolvable domain that points to your Coursemology server. Entering an invalid or duplicate hostname will cause validation to fail.
+</Warning>
+
+## Editing an instance
+
+System admins can update an instance's **name** or **host** at any time from the Instances list. Click the edit action next to the instance row, modify the fields, and save. Changing the host updates the Keycloak redirect URIs automatically.
+
+## Deleting an instance
+
+<Warning>
+Deleting an instance permanently removes all associated courses, users memberships, invitations, announcements, and component settings tied to that instance. This action cannot be undone.
+</Warning>
+
+To delete an instance, click the delete action in the Instances list. The default instance (ID `0`) cannot be deleted.
+
+## Instance-level announcements
+
+Instance admins can broadcast announcements to all users within their instance. Announcements are displayed on the instance dashboard and can be scheduled with start and end times.
+
+<Steps>
+  <Step title="Navigate to instance admin">
+    Go to the instance admin panel. Instance admins land here automatically; system admins can navigate to any instance's admin area.
+  </Step>
+  <Step title="Open Announcements">
+    Select **Announcements** from the instance admin navigation.
+  </Step>
+  <Step title="Create an announcement">
+    Click **New Announcement** and fill in:
+    - **Title** — a short subject line
+    - **Content** — the announcement body
+    - **Start at** — when the announcement should become visible
+    - **End at** — when the announcement should stop being displayed
+  </Step>
+  <Step title="Save">
+    Click **Create**. The announcement is immediately active if the start time is in the past.
+  </Step>
+</Steps>
+
+Existing announcements can be edited or deleted from the same Announcements page.
+
+## Enabling and disabling components
+
+Each instance controls which Coursemology components are available to courses within it. Disabling a component at the instance level prevents any course in that instance from enabling it.
+
+<Steps>
+  <Step title="Open Components settings">
+    In the instance admin panel, navigate to **Components**.
+  </Step>
+  <Step title="Toggle components">
+    Enable or disable individual components using the toggles. Components that are disabled at the instance level will not appear in individual course settings.
+  </Step>
+  <Step title="Save changes">
+    Click **Update** to apply the changes. The settings take effect immediately.
+  </Step>
+</Steps>
+
+<Note>
+Disabling a component for an instance does not delete existing data. If you re-enable the component later, previously created content (forums, videos, etc.) will become accessible again.
+</Note>
+
+## Viewing all courses within an instance
+
+Instance admins can see every course that exists within their instance, including inactive ones.
+
+Navigate to **Courses** in the instance admin panel. The list shows each course with:
+- Total user count and active users (active in the past 7 days)
+- Course owner(s)
+- Search and filter options
+
+From this view, instance admins can also **delete a course** if needed. Deleted courses are permanent — use this with caution.
+
+## User role requests
+
+Users can request an elevated role (instructor or administrator) within an instance. When a request is submitted, an email notification is sent to all instance administrators (and to system admins if the instance has no admin or is the default instance).
+
+Instance admins manage pending requests from the instance admin panel:
+
+| Request state | Description |
+|---|---|
+| **Pending** | Request submitted and awaiting decision |
+| **Approved** | Request accepted; user's role has been updated |
+| **Rejected** | Request denied; user's role is unchanged |
+
+When a role request is approved, the user's `InstanceUser` record is updated immediately to the requested role. Only one pending request per user is allowed at a time.
+
+<CardGroup cols={2}>
+  <Card title="User Management" href="admin/user-management">
+    Manage users within an instance and system-wide.
+  </Card>
+  <Card title="Course Settings" href="admin/course-settings">
+    Configure individual course settings and components.
+  </Card>
+</CardGroup>

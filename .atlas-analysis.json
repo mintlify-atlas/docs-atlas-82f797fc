@@ -1,0 +1,90 @@
+{
+  "projectType": "saas",
+  "projectName": "Coursemology",
+  "projectDescription": "An open-source gamified learning management platform that enables educators to create courses with assessments, achievements, and AI-assisted tools to increase student engagement.",
+  "theme": "almond",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#0f0f0f",
+  "darkColor": "#cbcbcb",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/courses",
+              "features/assessments",
+              "features/gamification",
+              "features/forums-and-videos",
+              "features/lesson-plan"
+            ]
+          },
+          {
+            "group": "AI & Integrations",
+            "pages": [
+              "integrations/codaveri",
+              "integrations/rag-wise",
+              "integrations/scholaistic"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "admin/instance-management",
+              "admin/user-management",
+              "admin/course-settings"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/backend",
+              "development/frontend",
+              "development/testing",
+              "development/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Gamified learning with achievements, experience points, and leaderboards",
+    "Comprehensive assessment system with auto-grading and plagiarism detection",
+    "AI-powered tools including Codaveri (code evaluator), RAG Wise (knowledge retrieval), and Scholaistic integration",
+    "Discussion forums, video lectures with annotations, and surveys",
+    "Lesson planning with personal timelines and reference timelines",
+    "Learning maps for visualizing course progression",
+    "Multi-tenancy support for institution-level management",
+    "Keycloak-based authentication with SSO support",
+    "Course duplication and bulk import/export capabilities",
+    "Real-time notifications and email subscriptions"
+  ],
+  "publicApiSurface": [
+    "GET /courses — List courses",
+    "GET /courses/:id — Show course details",
+    "GET /courses/:id/assessments — List assessments",
+    "GET /courses/:id/assessments/:assessment_id/submissions — List submissions",
+    "POST /courses/:id/assessments/:assessment_id/submissions — Create submission",
+    "GET /courses/:id/achievements — List achievements",
+    "GET /courses/:id/leaderboards — Show leaderboard",
+    "GET /courses/:id/forums — List forums",
+    "GET /courses/:id/lesson_plan — Show lesson plan",
+    "GET /courses/:id/users — List course users",
+    "POST /courses/:id/enrol_requests — Request enrollment",
+    "GET /admin/instances — List instances",
+    "GET /admin/users — List system users",
+    "GET /health_check — Health check endpoint"
+  ]
+}

@@ -1,0 +1,250 @@
+---
+title: "Assessments"
+description: "Create assessments with multiple question types, configure grading modes, manage submissions, and use auto-grading and plagiarism detection in Coursemology."
+keywords: ["assessments", "questions", "grading", "submissions", "auto-grade", "plagiarism", "rubric", "coding"]
+---
+
+Assessments are the primary way students demonstrate their learning in Coursemology. An assessment is a collection of questions that students submit for grading. This page covers how educators create and manage assessments, and how the submission and grading workflow operates for both educators and students.
+
+## Assessment categories and tabs
+
+Assessments are organized in a two-level hierarchy: **categories** and **tabs**.
+
+- A **category** groups related sets of assessments (e.g. "Assignments", "Quizzes", "Exams"). Each category maps to a folder in course materials.
+- A **tab** is a sub-group within a category. For example, the "Assignments" category might have tabs for "Week 1", "Week 2", etc.
+
+When there is only one tab in a category, the category name is shown directly. When there are multiple tabs, the navigation shows "Category — Tab".
+
+<Tip>
+  Create separate categories for assessed and ungraded work. Students see category and tab names in the sidebar, so clear naming helps them navigate quickly.
+</Tip>
+
+---
+
+## Creating an assessment
+
+<Steps>
+  <Step title="Go to Assessments">
+    In the course sidebar, select **Assessments** and choose the category and tab where you want to create the assessment.
+  </Step>
+  <Step title="Click New Assessment">
+    Fill in the **title**, optional **description**, **start date**, and **end date**. The start date determines when students can access the assessment.
+  </Step>
+  <Step title="Configure grading mode">
+    Choose between **autograded** (the system grades submissions automatically using test cases) and **manually graded** (staff grade each submission). This choice affects which other settings are available.
+  </Step>
+  <Step title="Set experience points">
+    Enter the **base EXP** awarded on submission, and optionally a **time bonus EXP** and **bonus deadline**. Students who submit before the bonus deadline earn the extra EXP.
+  </Step>
+  <Step title="Add questions">
+    Save the assessment and then add questions. Questions can be created from scratch or duplicated from another assessment in the course.
+  </Step>
+  <Step title="Publish">
+    Toggle **Published** when the assessment is ready for students. Unpublished assessments are invisible to students.
+  </Step>
+</Steps>
+
+---
+
+## Question types
+
+<AccordionGroup>
+  <Accordion title="Multiple Choice (MCQ)">
+    Students select exactly one correct answer from a list of options. Correct and incorrect options are defined by the educator, each with a grade weight. MCQ questions support auto-grading.
+
+    Optionally enable **show answer after submission** so students can see the correct option after they submit.
+  </Accordion>
+  <Accordion title="Multiple Response (MRQ)">
+    Students select one or more correct answers from a list. Grading can be all-or-nothing or partial. The course-level setting **allow MRQ options randomization** shuffles option order per student to reduce copying.
+  </Accordion>
+  <Accordion title="Short Answer (Text Response)">
+    Students type a free-form text answer. These questions require manual grading. Educators can provide a suggested solution visible only to staff.
+  </Accordion>
+  <Accordion title="Programming (Coding)">
+    Students write code that is executed against test cases. Programming questions support:
+    - **Public test cases**: visible to students before submission, showing expected input/output.
+    - **Private test cases**: run during grading but hidden from students.
+    - **Evaluation test cases**: used for final marking, not shown to students.
+
+    The assessment-level settings **use public**, **use private**, and **use evaluation** control which test case types contribute to the grade. Changing these settings triggers automatic re-grading of all existing published submissions.
+
+    A per-course **programming max time limit** caps CPU execution time (default: 30 seconds).
+  </Accordion>
+  <Accordion title="Scribing (Drawing annotation)">
+    Students annotate an image or diagram by drawing on it. Useful for circuit diagrams, anatomy, or any visual annotation task. Scribing answers require manual grading.
+  </Accordion>
+  <Accordion title="File Upload">
+    Students upload one or more files (e.g. a PDF report, a zip of source code). Staff download and grade the uploaded files. File upload questions support manual grading only.
+  </Accordion>
+  <Accordion title="Voice Response">
+    Students record a voice answer. Useful for language courses or oral presentations. Requires manual grading.
+  </Accordion>
+  <Accordion title="Forum Post Response">
+    Requires students to submit a link to a post they made in a course forum. Encourages participation before they can complete the assessment question.
+  </Accordion>
+  <Accordion title="Rubric-based Response">
+    Students submit a text or file response graded using a structured rubric. Each rubric criterion has defined score bands. See [grading with rubrics](#grading-with-rubrics) below.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Assessment modes
+
+<Tabs>
+  <Tab title="Autograded">
+    Submissions are graded automatically when the student clicks **Submit**. Grading executes test cases for programming questions and checks MCQ/MRQ answers against the solution.
+
+    - Supports a **skippable** option: students can submit without answering every question.
+    - Supports **allow partial submission**: students can submit even if not all answers have been saved.
+    - After submission, students can see their score and, optionally, test case results depending on the course's **show public test cases output** setting.
+  </Tab>
+  <Tab title="Manually graded">
+    Submissions wait for staff to review and grade each answer. Additional options for manually graded assessments:
+
+    - **Tabbed view**: splits questions across tabs for long assessments.
+    - **Delayed grade publication**: staff can mark submissions as graded internally but delay releasing grades to students until a chosen time.
+    - **View password**: a password students must enter before they can see the assessment questions.
+    - **Session password**: a password that prevents a student from opening the assessment in more than one browser session simultaneously.
+  </Tab>
+  <Tab title="Exam mode (time limit)">
+    Set a **time limit** (in minutes) on any assessment. Once a student starts the assessment, a countdown begins. When the timer expires, the system automatically submits the student's current answers via a background job (with a 5-minute grace period). This applies to both autograded and manually graded assessments.
+  </Tab>
+</Tabs>
+
+---
+
+## Submission workflow
+
+<Steps>
+  <Step title="Student opens the assessment">
+    The assessment becomes accessible after its start date. If the assessment has a **view password**, the student must enter it first.
+  </Step>
+  <Step title="Student answers questions">
+    Answers are saved as **drafts** while the student works. For programming questions, students can run code against the public test cases before submitting.
+  </Step>
+  <Step title="Student submits">
+    Clicking **Finalise Submission** moves the submission to **submitted** state. For autograded assessments, auto-grading runs immediately. For manually graded assessments, the submission appears in the staff grading queue.
+  </Step>
+  <Step title="Auto-grading (autograded only)">
+    The system executes test cases and computes grades for each question. The submission is published to the student automatically. If grading fails, it remains in **submitted** state for staff to review.
+  </Step>
+  <Step title="Staff grades (manually graded)">
+    Staff open the submission, review each answer, enter grades, and optionally write comments. Staff can save a draft grade (moves to **graded** state) before publishing.
+  </Step>
+  <Step title="Grade published to student">
+    When staff click **Publish**, the submission moves to **published** state. The student can now see their grade, feedback, and EXP awarded. A notification is sent if email is enabled.
+  </Step>
+</Steps>
+
+<Note>
+  Staff can **unsubmit** a published submission to return it to the student for revision. This resets the submission to **attempting** state while preserving any grading comments that have been saved.
+</Note>
+
+---
+
+## Auto-grading
+
+Auto-grading runs as a background job whenever a submission is finalized on an autograded assessment. The job:
+
+1. Evaluates each programming answer against its test cases in an isolated execution environment.
+2. Grades MCQ and MRQ answers against the configured correct options.
+3. Publishes the submission once all questions have been graded.
+
+If you change which test case types contribute to the grade (**use public**, **use private**, **use evaluation**) after students have already submitted, all previously published submissions are automatically re-graded with the new configuration.
+
+---
+
+## Grading with rubrics
+
+Rubrics provide a structured grading framework for open-ended questions. A rubric is defined at the course level and linked to a **Rubric-based Response** question.
+
+- Each rubric has multiple **criteria**.
+- Each criterion has **levels** (score bands) with descriptions.
+- When grading, staff select the appropriate level for each criterion; the system calculates the total score.
+- The setting **show rubric to students** controls whether students can see the rubric before or after submission.
+
+---
+
+## Plagiarism detection
+
+Coursemology includes built-in plagiarism detection for programming submissions.
+
+<Steps>
+  <Step title="Enable plagiarism check">
+    Open an assessment and go to **Plagiarism**. Configure the check and click **Run Plagiarism Detection**.
+  </Step>
+  <Step title="Review results">
+    The plagiarism report shows pairs of submissions with similarity scores and highlights matching code segments. Results are displayed on the assessment's **Plagiarism** tab.
+  </Step>
+  <Step title="Take action">
+    Staff investigate flagged pairs and decide on appropriate action. Plagiarism checks are stored per assessment and can be re-run after new submissions arrive.
+  </Step>
+</Steps>
+
+<Warning>
+  Plagiarism detection is a tool to aid human review, not an automated penalty system. Always review flagged pairs manually before drawing conclusions.
+</Warning>
+
+---
+
+## Assessment conditions (prerequisites)
+
+You can require students to satisfy conditions before they can access an assessment. Conditions are evaluated automatically.
+
+Supported condition types:
+
+| Condition | Description |
+|---|---|
+| **Assessment completion** | The student must have submitted (or received a passing grade on) another assessment. |
+| **Level reached** | The student must have reached a minimum level in the course. |
+| **Achievement earned** | The student must have been awarded a specific achievement. |
+| **Survey completion** | The student must have submitted a specific survey. |
+| **Scholaistic assessment** | The student must have a published submission for a linked Scholaistic assessment. Available when the Scholaistic integration is enabled for the course. |
+
+Add conditions from the assessment's **Conditions** tab. Students who do not meet all conditions see the assessment as locked with a list of unmet requirements.
+
+---
+
+## Password-protected assessments
+
+Two separate password types are available for manually graded assessments:
+
+- **View password**: prevents students from reading the questions until they enter the correct password. Useful for in-class exams distributed by the instructor.
+- **Session password**: prevents a student from opening the same submission in multiple browsers or devices simultaneously. Useful for supervised online exams.
+
+Both passwords are set in the assessment's edit form and are cleared when the assessment is switched back to autograded mode.
+
+---
+
+## Exam monitoring
+
+For proctored assessments, Coursemology includes a browser-based monitoring feature. When monitoring is enabled on a session-password-protected assessment:
+
+- The system expects periodic **heartbeats** from the student's browser while they are taking the assessment.
+- **Browser authorization** can be required, either by checking the browser's user-agent string or by validating a **Safe Exam Browser (SEB) config key**.
+- The monitoring panel shows instructors which students are currently active, which sessions have gone silent (potential violations), and which have been flagged.
+- When **blocking** is enabled, students whose sessions fail browser authorization are prevented from continuing the assessment.
+
+<Note>
+  Monitoring requires the assessment to be session-password protected. Enable monitoring from the assessment's settings after setting a session password.
+</Note>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Gamification" href="/features/gamification" icon="trophy">
+    Understand how EXP from assessments feeds into levels and the leaderboard.
+  </Card>
+  <Card title="Lesson plan" href="/features/lesson-plan" icon="calendar">
+    See how assessments appear in the course timeline and how personal deadlines work.
+  </Card>
+  <Card title="Codaveri integration" href="/integrations/codaveri" icon="robot">
+    AI-powered coding feedback for programming questions.
+  </Card>
+  <Card title="Courses" href="/features/courses" icon="book-open">
+    Course-level settings that affect assessment behavior across the board.
+  </Card>
+</CardGroup>

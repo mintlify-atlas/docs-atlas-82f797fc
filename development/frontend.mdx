@@ -1,0 +1,248 @@
+---
+title: "Frontend Development"
+description: "React + TypeScript client structure, Tailwind CSS styling guidelines, i18n, and build commands."
+---
+
+The Coursemology frontend is a React 18 application written primarily in TypeScript. It is located in the `client/` directory and built with webpack. Most pages are implemented as React functional components; a small number of older pages use class components or plain JavaScript and should be migrated to functional TypeScript components over time.
+
+## Directory Structure
+
+```
+client/
+├── app/
+│   ├── __test__/         # Global test setup and mocks
+│   ├── api/              # Axios API client wrappers
+│   ├── assets/           # Static images and SVGs
+│   ├── bundles/          # Feature bundles (main source)
+│   │   ├── announcements/
+│   │   ├── authentication/
+│   │   ├── common/       # Shared components across bundles
+│   │   ├── course/       # All course-level features
+│   │   ├── system/       # System administration pages
+│   │   ├── user/         # User profile and settings
+│   │   └── users/        # User management
+│   ├── lib/              # Shared libraries and utilities
+│   ├── routers/          # React Router route definitions
+│   ├── store.ts          # Redux store setup
+│   ├── theme/            # MUI theme and Tailwind integration
+│   ├── types/            # Shared TypeScript interfaces/types
+│   ├── utilities/        # Shared utility functions and hooks
+│   └── workers/          # Web Workers
+├── locales/              # i18n source strings (en.json and others)
+├── compiled-locales/     # Compiled FormatJS AST locale files
+├── jest.config.js        # Jest test configuration
+├── tailwind.config.ts    # Tailwind CSS configuration
+├── tsconfig.json         # TypeScript configuration
+├── webpack.common.js     # Shared webpack config
+├── webpack.dev.js        # Development webpack config
+└── webpack.prod.js       # Production webpack config
+```
+
+## Bundle Organisation
+
+Features are grouped into bundles under `client/app/bundles/`. The `course/` bundle is the largest and contains all learning management features: assessments, forums, lesson plans, videos, achievements, and more. The `system/` bundle handles platform-wide administration. The `user/` bundle covers user profiles and account settings.
+
+Each bundle typically contains:
+- Component files (`.tsx`)
+- Page-level components that wire up routing
+- Local TypeScript type definitions
+- `__test__/` folders for co-located tests
+
+## State Management
+
+Coursemology uses [Redux Toolkit](https://redux-toolkit.js.org/) for global state management, with [Redux Persist](https://github.com/rt2zz/redux-persist) for selective state persistence. The store is configured in `client/app/store.ts`.
+
+For server state and data fetching, components use Axios directly via the API wrappers in `client/app/api/`. Some older parts of the codebase use `redux-thunk` with plain Redux; newer code should prefer Redux Toolkit's `createSlice` and `createAsyncThunk`.
+
+[React Hook Form](https://react-hook-form.com/) is used for form state management, paired with Yup for schema validation.
+
+## Styling: Tailwind CSS + MUI
+
+As of [PR #5049](https://github.com/Coursemology/coursemology2/pull/5049), Coursemology uses [Tailwind CSS](https://tailwindcss.com/) as the primary styling approach. MUI (Material UI v5) is used for component primitives. The two are integrated through a shared theme defined in `client/app/theme/`.
+
+### Styling Guidelines
+
+<Tabs>
+  <Tab title="✅ Do">
+    **Only use Tailwind utilities for styling.**
+    Do not use inline styles, MUI's `sx` prop, raw CSS, Sass stylesheets, `styled-components`, or Emotion. If you see these in the codebase, they can be replaced with Tailwind utilities.
+
+    **Only use relative unit values.**
+    Use `pt` or `rem` as units. Do not use `px` (an absolute unit). Relative units respect browser display scaling and make the site more accessible.
+
+    **Mobile-first approach.**
+    Tailwind's media modifiers (`sm:`, `md:`, etc.) are `min-width` queries. Start styles for small screens, then apply modifiers for larger screens.
+
+    **Embrace defaults.**
+    Keep class names short. If you have `flex`, there is no need to also add `flex-row` — row is the default direction. Only override non-default values.
+
+    **Abstract repeated utilities.**
+    If you find yourself duplicating the same classes across many components, extract a wrapper `div` or a shared component. See [Tailwind's Reusing Styles guide](https://tailwindcss.com/docs/reusing-styles).
+
+    **Use MUI handles for text and colour.**
+    Continue to use MUI props like `variant="body1"`, `color="error"`, `spacing={2}`, and `xs={8}` on MUI components. These map to values defined in the MUI Theme, which is linked to Tailwind.
+
+    ```jsx
+    <Container maxWidth="lg">
+      <Typography variant="body1" color="text.secondary">
+        Content here
+      </Typography>
+    </Container>
+    ```
+  </Tab>
+  <Tab title="❌ Don't">
+    **Do not use MUI's `Box` component for layout.**
+    Use a `div` with Tailwind utilities instead. `Box` is only acceptable when it is required as an API-operable (e.g., in `renderOption` props from MUI `Autocomplete`).
+
+    **Do not give reusable components fixed margins.**
+    Never add `margin-bottom` or spacing directly to reusable leaf components (e.g., `TextField`, `Button`). Let the layout/container set spacing:
+
+    ```html
+    <!-- ❌ Wrong: each component carries its own mb-4 -->
+    <div>
+      <TextField label="Email" />  <!-- has className="mb-4" -->
+      <Button>Log in</Button>       <!-- has className="mb-4" -->
+    </div>
+
+    <!-- ✅ Correct: the container owns the spacing -->
+    <div className="space-y-4">
+      <TextField label="Email" />
+      <Button>Log in</Button>
+    </div>
+    ```
+
+    **Do not use arbitrary values unless necessary.**
+    Avoid `pb-[10px]` style utilities. If you need them once for a specific alignment (e.g., aligning to MUI's 34px checkbox), that is acceptable, but do not repeat them. If reused, define a custom Tailwind utility instead.
+
+    **Do not use `!important` unless necessary.**
+    Prefix with `!` (e.g., `!ml-4`) only for overriding Bootstrap, `space-y-*`, or MUI built-in styles. It makes refactoring difficult.
+  </Tab>
+</Tabs>
+
+<Note>
+We strongly recommend installing the [Prettier Tailwind plugin](https://tailwindcss.com/blog/automatic-class-sorting-with-prettier) (`prettier-plugin-tailwindcss`) to automatically sort utility class names consistently.
+</Note>
+
+## Internationalization (i18n)
+
+Coursemology uses [FormatJS / react-intl](https://formatjs.io/) for internationalization. Locale source strings are stored as JSON files in `client/locales/`. The English source file is `client/locales/en.json`.
+
+**Extracting translation strings**
+
+Run from the `client/` directory:
+
+```sh
+yarn run extract-translations
+```
+
+This scans all `.js`, `.jsx`, `.ts`, and `.tsx` files under `app/` and merges all `defineMessages` / `intl.formatMessage` calls into `client/locales/en.json`.
+
+**Adding a new locale**
+
+Using `en.json` as a reference, create or update a corresponding file in `client/locales/` (e.g., `zh.json`). Compiled locale files are generated into `client/compiled-locales/` by the build step.
+
+**Building translations**
+
+Translations are compiled as part of the build:
+
+```sh
+yarn run build:translations
+```
+
+This runs `formatjs compile-folder --ast locales compiled-locales` automatically before any webpack build.
+
+## Build Commands
+
+Run all commands from the `client/` directory.
+
+<CodeGroup>
+```sh Development
+# Start webpack dev server with hot reload
+yarn build:development
+```
+
+```sh Production
+# Build optimised production bundle
+yarn build:production
+```
+
+```sh Test Build
+# Build assets for use in RSpec feature specs
+yarn build:test
+```
+
+```sh Type Check
+# Run TypeScript compiler (no emit)
+yarn check-types
+```
+</CodeGroup>
+
+## Code Style
+
+### ESLint
+
+ESLint is configured in `client/.eslintrc.js` with the following key rule sets:
+
+- `eslint-config-airbnb` and `eslint-config-airbnb-typescript` as the base
+- `plugin:react/recommended` and `plugin:react/jsx-runtime`
+- `plugin:@typescript-eslint/eslint-recommended` for TypeScript files
+- `plugin:jsx-a11y/strict` for accessibility
+- `plugin:sonarjs/recommended` for code quality analysis
+- `simple-import-sort` for enforced import ordering
+- `eslint-comments` rules to prevent misuse of disable comments
+
+Notable enforced rules:
+
+| Rule | Behaviour |
+|---|---|
+| `react/function-component-definition` | All components must be arrow functions |
+| `react/jsx-sort-props` | JSX props must be sorted alphabetically |
+| `@typescript-eslint/explicit-function-return-type` | Return types required on all functions (TS files) |
+| `@typescript-eslint/no-explicit-any` | `any` is forbidden in TypeScript files |
+| `@typescript-eslint/consistent-type-definitions` | Use `interface` not `type` for object shapes |
+| `simple-import-sort/imports` | Imports grouped: React/packages → internal → side effects → relative |
+| `no-console` | Only `console.warn`, `console.error`, and `console.info` are allowed |
+| `max-len` | Warn at 125 characters |
+
+**Running the linter**
+
+```sh
+# Lint source files
+yarn lint-src
+
+# Lint test files
+yarn lint-tests
+
+# Lint and check Prettier formatting
+yarn lint
+
+# Auto-fix lint issues and reformat
+yarn lint-fix
+```
+
+### Prettier
+
+Prettier is configured in `.prettierrc.js` and run as part of `yarn lint` and `yarn lint-fix`. The Tailwind CSS plugin is included to sort utility class names automatically.
+
+### TypeScript
+
+TypeScript is configured in `client/tsconfig.json`. The `check-types` script runs a full type check without emitting output:
+
+```sh
+yarn check-types
+```
+
+Key TypeScript conventions:
+- Prefer `interface` over `type` for object shapes.
+- Do not use `any`. Use `unknown` for truly opaque types.
+- Use optional chaining (`?.`) — `@typescript-eslint/prefer-optional-chain` is enforced.
+- Import aliases are set up for `api`, `lib`, `course`, `theme`, `types`, `utilities`, and `store`.
+
+<CardGroup cols={2}>
+  <Card title="Testing" href="development/testing">
+    Running Jest tests, test structure, and the CI pipeline.
+  </Card>
+  <Card title="Development Setup" href="development/setup">
+    Full local environment setup instructions.
+  </Card>
+</CardGroup>

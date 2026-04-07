@@ -1,0 +1,263 @@
+---
+title: 'Course Settings'
+description: 'Configure general course properties, enable or disable components, customize the sidebar, and manage feature-specific settings.'
+keywords: ['course settings', 'components', 'sidebar', 'notifications', 'assessments', 'forums', 'leaderboard', 'videos', 'lesson plan']
+---
+
+Course settings are accessible to course managers and owners. Navigate to the course admin panel via the course sidebar or settings icon. Settings are organized into several sections, each covering a different aspect of the course.
+
+<Note>
+Only users with the **manager** or **owner** role in a course can access and modify these settings. Teaching assistants and students cannot.
+</Note>
+
+## General settings
+
+General settings control the core properties of the course.
+
+<Steps>
+  <Step title="Open course settings">
+    Navigate to your course and click the **Settings** or **Admin** link in the course sidebar.
+  </Step>
+  <Step title="Edit general settings">
+    The general settings page lets you configure:
+
+    - **Title** — the course name displayed to all users
+    - **Description** — a summary shown on the course landing page
+    - **Start date** — when the course begins (`start_at`)
+    - **End date** — when the course ends (`end_at`)
+    - **Published** — whether the course is publicly listed and accessible to students
+    - **Enrollable** — whether students can enroll themselves
+    - **Auto-approve enrolments** — whether enrolment requests are approved automatically
+    - **Time zone** — the default time zone for interpreting course dates
+    - **Logo** — upload a course logo image
+    - **Gamification** — enable or disable experience points and achievements for this course
+    - **Personalized timeline features** — enable OTOT (own time, own target) and related adaptive timeline options
+    - **Default timeline algorithm** — the algorithm applied to new students (fixed, FOMO, stragglers, or OTOT)
+    - **Suspension message** — a message displayed to suspended students
+    - **Advance start offset** — the number of days before a reference time that students can start working on items early
+  </Step>
+  <Step title="Shift all dates (optional)">
+    If you need to move all course item deadlines by a fixed offset, you can provide a time offset (days, hours, minutes) and save. All reference times in the course shift by that amount in a single operation.
+  </Step>
+  <Step title="Save">
+    Click **Update** to apply your changes.
+  </Step>
+</Steps>
+
+## Component settings
+
+Components are optional features that can be enabled or disabled per course. Disabling a component hides it from the course sidebar and prevents students from accessing it — existing data is preserved.
+
+<Steps>
+  <Step title="Open Components settings">
+    In the course admin panel, click **Components**.
+  </Step>
+  <Step title="Toggle components">
+    Each available component is listed with an enable/disable toggle. Only components that are enabled at the instance level appear here.
+  </Step>
+  <Step title="Save">
+    Click **Update** to apply the changes immediately.
+  </Step>
+</Steps>
+
+<AccordionGroup>
+  <Accordion title="Available components">
+    The components available depend on what your instance admin has enabled. Typical components include:
+
+    - **Announcements** — course-level announcements for students
+    - **Assessments** — quizzes, programming exercises, and other graded tasks
+    - **Forums** — discussion forums for course participants
+    - **Videos** — embedded video content with watch tracking
+    - **Leaderboard** — experience points and achievement rankings
+    - **Materials** — file storage and a course file library
+    - **Lesson Plan** — a chronological view of all course events and items
+    - **Surveys** — in-course surveys and polls
+    - **Comments** (Discussion topics) — inline discussion threads on course content
+    - **Codaveri** — AI-assisted programming feedback (requires Codaveri integration)
+    - **Rag-wise** — retrieval-augmented generation for course Q&A (requires Rag-wise integration)
+    - **Scholaistic** — scholaistic assessment integration
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+Enabling certain components like Koditsu or SSID (plagiarism detection) may trigger additional setup steps (workspace provisioning or folder creation). These are handled automatically on save.
+</Note>
+
+## Sidebar settings
+
+The course sidebar lists all active components and navigation links. You can control the order and visibility of each item.
+
+<Steps>
+  <Step title="Open Sidebar settings">
+    In the course admin panel, click **Sidebar**.
+  </Step>
+  <Step title="Reorder items">
+    Drag sidebar items to change their order. The order you set is what students will see.
+  </Step>
+  <Step title="Show or hide items">
+    Toggle the visibility of each item. Hidden items remain accessible via direct URL for staff but are not shown in the sidebar for students.
+  </Step>
+  <Step title="Save">
+    Click **Update** to apply the new sidebar configuration.
+  </Step>
+</Steps>
+
+## Notification settings
+
+Email notification settings let you control which automated emails are sent to regular students and phantom (test) students.
+
+<Steps>
+  <Step title="Open Notifications settings">
+    In the course admin panel, click **Notifications**.
+  </Step>
+  <Step title="Configure email settings">
+    Notifications are grouped by component (e.g., assessments, forums). For each notification type you can toggle whether it is sent to:
+    - **Regular students**
+    - **Phantom students** (test accounts used by staff)
+  </Step>
+  <Step title="Save">
+    Changes are saved per notification setting — there is no bulk save button.
+  </Step>
+</Steps>
+
+<Tip>
+Disabling notifications for phantom students keeps test activity from generating email noise during course setup.
+</Tip>
+
+## Announcement settings
+
+The Announcements component displays course-level notices to students. In the component settings you can configure the **sidebar display title** for the announcements section.
+
+Navigate to **Announcements** in the course admin panel to update the title. Click **Update** to save.
+
+## Assessment settings
+
+Assessment settings control how assessments are organized and how code evaluation behaves.
+
+<Tabs>
+  <Tab title="General assessment settings">
+    <AccordionGroup>
+      <Accordion title="Public test case output">
+        **Show public test cases output** — when enabled, students can see the output of public test cases on programming submissions.
+      </Accordion>
+      <Accordion title="Standard output and error">
+        **Show stdout and stderr** — when enabled, students can see the raw program output and error streams from code evaluation.
+      </Accordion>
+      <Accordion title="MRQ options randomization">
+        **Allow MRQ options randomization** — when enabled, multiple-response question options can be presented in a randomized order for each student.
+      </Accordion>
+      <Accordion title="Programming time limit">
+        **Programming max time limit** — sets the upper bound (in seconds) on how long student code can run during evaluation.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+  <Tab title="Categories and tabs">
+    Assessments are organized into **categories**, each of which contains one or more **tabs**. This hierarchy lets you group assessments (e.g., "Assignments" and "Quizzes" as categories, with tabs for different weeks or topics).
+
+    From the Assessment settings page you can:
+    - **Rename** categories and tabs
+    - **Reorder** categories and tabs by adjusting their weight
+    - **Create** new categories and tabs
+    - **Delete** categories or tabs (only if they have no assessments)
+  </Tab>
+  <Tab title="Moving tabs and assessments">
+    If you need to restructure your assessment organization:
+
+    **Move all tabs from one category to another:**
+    Use the **Move Tabs** action. Select the source category and the destination category. All tabs (and their assessments) are moved in a single transaction.
+
+    **Move all assessments from one tab to another:**
+    Use the **Move Assessments** action. Select the source tab and the destination tab. Every assessment in the source tab is moved to the destination tab.
+
+    <Warning>
+    Moving tabs or assessments affects student access and gradebook organization. Verify your changes after moving.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Materials settings
+
+The Materials component provides a file library for the course. In Materials settings, you can update the **sidebar display title** for the materials section.
+
+Navigate to **Materials** in the course admin panel, enter the new title, and click **Update**.
+
+## Forum settings
+
+Forum settings control the behavior of the discussion forums component.
+
+<AccordionGroup>
+  <Accordion title="Forum title">
+    The label shown in the course sidebar for the forums section. Defaults to "Forums".
+  </Accordion>
+  <Accordion title="Pagination">
+    The number of forum posts displayed per page. Adjust this to control how much content is shown at once.
+  </Accordion>
+  <Accordion title="Mark post as answer setting">
+    Controls who can mark a forum post as the accepted answer to a question thread.
+  </Accordion>
+  <Accordion title="Allow anonymous posts">
+    When enabled, students can post in forums without revealing their identity to other students. Staff can always see the post author.
+  </Accordion>
+</AccordionGroup>
+
+Navigate to **Forums** in the course admin panel to update these settings. Click **Update** to save.
+
+## Leaderboard settings
+
+The Leaderboard component ranks students by experience points and achievements.
+
+<AccordionGroup>
+  <Accordion title="Leaderboard title">
+    The label shown in the course sidebar. Defaults to "Leaderboard".
+  </Accordion>
+  <Accordion title="Display user count">
+    The number of top students shown on the leaderboard.
+  </Accordion>
+  <Accordion title="Group leaderboard">
+    **Enable group leaderboard** — when enabled, a second leaderboard tab shows rankings by student group instead of by individual.
+  </Accordion>
+  <Accordion title="Group leaderboard title">
+    The label for the group leaderboard tab when the group leaderboard is enabled.
+  </Accordion>
+</AccordionGroup>
+
+Navigate to **Leaderboard** in the course admin panel to update these settings. Click **Update** to save.
+
+## Video settings
+
+The Videos component supports embedded video content with per-student watch tracking.
+
+<AccordionGroup>
+  <Accordion title="Videos title">
+    The label shown in the course sidebar for the videos section.
+  </Accordion>
+  <Accordion title="Video tabs">
+    Videos are organized into tabs (similar to assessment tabs). You can **rename** tabs, **reorder** them by adjusting their weight, and **create** or **delete** tabs. Tabs that still contain videos cannot be deleted.
+  </Accordion>
+</AccordionGroup>
+
+Navigate to **Videos** in the course admin panel to update these settings. Click **Update** to save.
+
+## Lesson plan settings
+
+The Lesson Plan provides a timeline view of all course events, assessments, and milestones.
+
+<AccordionGroup>
+  <Accordion title="Item visibility per component">
+    For each course component (assessments, surveys, videos, etc.), you can control whether its items appear on the lesson plan. Toggle visibility per component type.
+  </Accordion>
+  <Accordion title="Milestones expanded by default">
+    **Milestones expanded** — when enabled, lesson plan milestone groups are expanded by default when students open the lesson plan.
+  </Accordion>
+</AccordionGroup>
+
+Navigate to **Lesson Plan** in the course admin panel to update these settings. Click **Update** to save.
+
+<CardGroup cols={2}>
+  <Card title="Instance Management" href="admin/instance-management">
+    Manage tenants, components at the instance level, and role requests.
+  </Card>
+  <Card title="User Management" href="admin/user-management">
+    Manage users, roles, and invitations at every level.
+  </Card>
+</CardGroup>

@@ -1,0 +1,167 @@
+---
+title: "Gamification"
+description: "Motivate students with experience points, levels, achievements, a leaderboard, and a visual learning map in Coursemology."
+keywords: ["gamification", "experience points", "EXP", "levels", "achievements", "leaderboard", "learning map"]
+---
+
+Coursemology's gamification system turns course progress into a visible, rewarding experience. Students earn experience points (EXP) for completing work, advance through levels automatically, unlock achievements, and compete (or simply track their progress) on a leaderboard. Educators can see the whole picture through the learning map.
+
+<Note>
+  Gamification is a per-course toggle. Go to **Course Settings → Components** and enable the **Gamification** component to activate EXP, levels, achievements, and the leaderboard. Disabling it hides all gamification elements from students but preserves the data.
+</Note>
+
+---
+
+## Experience points (EXP)
+
+EXP is the currency of progress in Coursemology. Every student starts at 0 EXP and accumulates points over the course.
+
+### How EXP is awarded
+
+| Source | When EXP is awarded |
+|---|---|
+| Assessment submission | When a submission is **published** (graded and released to the student). The amount is set per assessment as **base EXP**. |
+| Time bonus | If the student submits before the **bonus deadline**, additional **time bonus EXP** is awarded on top of the base EXP. |
+| Survey completion | When a student's survey response is submitted. The survey's base EXP and time bonus EXP apply the same way as assessments. |
+| Manual award | Staff can grant or adjust EXP directly from a student's profile, with a required reason. |
+
+### Adjusting EXP for an assessment
+
+Set **Base EXP** and **Time Bonus EXP** when creating or editing an assessment. Set the **Bonus End At** date to define the cutoff for the time bonus. If no time bonus is needed, leave both fields at 0.
+
+<Tip>
+  Use time bonus EXP to reward early submission without penalizing late submitters — students who miss the bonus deadline still receive the full base EXP when graded.
+</Tip>
+
+---
+
+## Levels
+
+Levels provide a simple progression milestone. As a student accumulates EXP, they automatically advance to higher levels.
+
+### Configuring levels
+
+<Steps>
+  <Step title="Open Levels settings">
+    Navigate to **Course Settings → Levels** (or **Levels** in the course sidebar if the component is enabled).
+  </Step>
+  <Step title="Define EXP thresholds">
+    Each level has an **EXP threshold** — the minimum cumulative EXP required to reach that level. Level 1 starts at threshold 0 by default.
+
+    Add as many levels as you need. The system calculates a student's current level by finding the highest threshold they have crossed.
+  </Step>
+  <Step title="Mass update thresholds">
+    Use the **Mass Update** option to change all thresholds at once. This is useful when calibrating the progression curve after the course has started.
+  </Step>
+</Steps>
+
+When a student reaches a new level, they receive an in-system notification. If email notifications are enabled, they also receive an email.
+
+<Note>
+  Levels use a **rank window function** in the database, so level numbers are derived automatically from the ordered list of thresholds. You do not assign level numbers manually.
+</Note>
+
+---
+
+## Achievements
+
+Achievements are condition-based badges awarded automatically (or manually) when a student meets defined criteria.
+
+### Creating an achievement
+
+<Steps>
+  <Step title="Go to Achievements">
+    In the course sidebar, click **Achievements → New Achievement**.
+  </Step>
+  <Step title="Fill in details">
+    Enter a **title**, optional **description**, and upload a **badge image**. Set the **weight** to control the display order (lower weight appears first).
+  </Step>
+  <Step title="Add conditions">
+    Click **Add Condition** and choose one or more condition types. The achievement is awarded when **all** conditions are satisfied.
+  </Step>
+  <Step title="Publish the achievement">
+    Toggle **Published** to make the achievement visible to students and eligible for automatic award. Unpublished achievements are not awarded.
+  </Step>
+</Steps>
+
+### Achievement condition types
+
+<AccordionGroup>
+  <Accordion title="Assessment completion">
+    Awarded when the student has a **published** submission for a specific assessment. Optionally require a minimum grade threshold.
+  </Accordion>
+  <Accordion title="Level reached">
+    Awarded when the student reaches or surpasses a specified level number. This condition re-evaluates automatically whenever the student gains EXP.
+  </Accordion>
+  <Accordion title="Survey completion">
+    Awarded when the student has submitted a specific survey. Useful for participation-based achievements.
+  </Accordion>
+  <Accordion title="Achievement earned">
+    Awarded when the student has already earned another specific achievement. Enables chained or tiered badge progressions (e.g. "earn achievement A and B to unlock achievement C").
+  </Accordion>
+  <Accordion title="Manual award (no conditions)">
+    If you add no conditions, the achievement is in **manually awarded** mode. Staff can grant it to individual students from the achievements page. It will not be awarded automatically.
+  </Accordion>
+</AccordionGroup>
+
+### How automatic award works
+
+Coursemology re-evaluates conditions at configurable intervals and whenever a student's relevant data changes (e.g. a submission is published). When all conditions for an achievement are satisfied, the achievement is awarded and the student is notified.
+
+<Warning>
+  Deleting or unpublishing an achievement that has already been awarded does not revoke it from students who have already received it.
+</Warning>
+
+---
+
+## Leaderboard
+
+The leaderboard ranks all students in a course by their total EXP. Students can view their own rank and see how they compare to peers.
+
+- Navigate to **Leaderboard** in the course sidebar.
+- Rankings update in real time as EXP is awarded.
+- Phantom (test) students are excluded from the leaderboard visible to regular students.
+- Staff see a full leaderboard including group breakdowns.
+
+<Tabs>
+  <Tab title="Student view">
+    Students see their own rank, total EXP, and the current level. The leaderboard shows all non-phantom students in the course ordered by EXP descending. Students at the same EXP are ranked equally.
+  </Tab>
+  <Tab title="Staff view">
+    Staff see the full leaderboard with user names linked to each student's profile. Group filters let staff view rankings within a specific course group (e.g. tutorial group).
+  </Tab>
+</Tabs>
+
+---
+
+## Learning map
+
+The learning map gives a bird's-eye view of how course content is connected through conditions and prerequisites.
+
+- Navigate to **Learning Map** in the course sidebar.
+- Each published assessment, achievement, or other conditional item appears as a node.
+- Directed edges show prerequisite relationships: an edge from node A to node B means "you must complete A before you can access B".
+- Students see their own progress highlighted on the map (completed nodes are visually distinct from locked or available nodes).
+
+<Tip>
+  Use the learning map when designing a course to verify that prerequisite chains are complete and that there are no dead ends where a student cannot progress.
+</Tip>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Assessments" href="/features/assessments" icon="clipboard-list">
+    Set EXP values and time bonuses on individual assessments.
+  </Card>
+  <Card title="Lesson plan" href="/features/lesson-plan" icon="calendar">
+    See how gamified items appear in the course timeline.
+  </Card>
+  <Card title="Courses" href="/features/courses" icon="book-open">
+    Enable or disable gamification at the course level.
+  </Card>
+  <Card title="Forums & Videos" href="/features/forums-and-videos" icon="video">
+    Videos can also carry EXP and feed into achievement conditions.
+  </Card>
+</CardGroup>

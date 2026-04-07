@@ -1,0 +1,147 @@
+---
+title: "Architecture"
+description: "Coursemology is composed of three independently running services: a Keycloak identity provider, a Ruby on Rails API server, and a React frontend client."
+keywords: ["architecture", "keycloak", "rails", "react", "postgresql", "redis", "sidekiq", "multi-tenancy"]
+---
+
+Coursemology is structured as a three-tier application. Each tier is a separate process that communicates with the others over HTTP. For local development, all three run on the same machine; in production they can be deployed independently.
+
+## Component overview
+
+```
+┌─────────────────────────────────────────────────┐
+│                  Browser (React)                │
+│              localhost:8080 (dev)               │
+│                                                 │
+│  React 18 + TypeScript + MUI + Tailwind CSS     │
+│  Webpack 5 · Redux · React Router · react-intl  │
+└───────────────────┬─────────────────────────────┘
+                    │ REST / JSON API (HTTP)
+                    ▼
+┌─────────────────────────────────────────────────┐
+│              Rails API Server                   │
+│              localhost:3000 (dev)               │
+│                                                 │
+│  Ruby 3.3.5 · Rails 7.2.2.1                     │
+│  PostgreSQL 16 + PGVector · Sidekiq + Redis     │
+└──────────┬──────────────────────────────────────┘
+           │ OpenID Connect token validation
+           ▼
+┌─────────────────────────────────────────────────┐
+│           Keycloak Identity Provider            │
+│              localhost:8443 (dev)               │
+│                                                 │
+│  Keycloak · PostgreSQL (coursemology_keycloak)  │
+│  Docker-hosted                                  │
+└─────────────────────────────────────────────────┘
+```
+
+## Authentication layer (Keycloak)
+
+Keycloak runs as a Docker container and serves as the single source of identity for the application. It manages:
+
+- User registration, login, and password reset flows
+- OAuth 2.0 / OpenID Connect token issuance
+- The `coursemology` realm, which contains all application users and clients
+
+When a user signs in, Keycloak issues a signed JWT access token. The React client holds this token and includes it in every API request to the Rails server. The Rails server validates the token against Keycloak's public key before processing any request.
+
+The `coursemology-backend` Keycloak client is the credential Rails uses to verify tokens. Its client secret must match the `KEYCLOAK_BE_CLIENT_SECRET` value in the Rails `.env` file.
+
+## Backend (Ruby on Rails)
+
+The Rails server exposes a JSON API consumed exclusively by the React frontend. It is responsible for:
+
+- **Business logic** — course management, assessment grading, gamification rules, enrollment workflows
+- **Database access** — all reads and writes against PostgreSQL go through ActiveRecord models
+- **Background jobs** — Sidekiq processes asynchronous work queued to Redis
+- **File processing** — MiniMagick (backed by ImageMagick) handles image and PDF processing for scribing questions
+
+### Key gems
+
+| Gem | Purpose |
+|---|---|
+| `rails ~> 7.2.2` | Web framework and ORM |
+| `pg` | PostgreSQL adapter |
+| `rack-cors` | Cross-origin resource sharing for the separate frontend origin |
+| `settings_on_rails` | Per-instance and per-course settings stored in the database |
+| `workflow` | State machine for assessment and submission lifecycles |
+| `friendly_id` | Human-readable slugs in URLs |
+| `unread` | Read/unread tracking for notifications and forum posts |
+
+### Multi-tenancy
+
+Coursemology supports multiple independent tenants within a single deployment. The top-level entity is an **instance**, which maps to a hostname. Each instance contains many **courses**, and each course has its own students, staff, assessments, and gamification configuration.
+
+Multi-tenancy is enforced at the model layer. The default host is configured in `config/application.rb`:
+
+```ruby
+config.x.default_host = 'your_domain.com'
+```
+
+## Frontend (React)
+
+The frontend is a single-page application built with React 18 and TypeScript. It communicates with the Rails API over HTTP and uses `oidc-client-ts` together with `react-oidc-context` to manage the OpenID Connect session lifecycle (token refresh, logout, silent renew).
+
+Key frontend technologies:
+
+| Technology | Role |
+|---|---|
+| React 18 | UI rendering |
+| TypeScript | Type safety across the codebase |
+| MUI v5 | Component library |
+| Tailwind CSS v3 | Utility-first styling |
+| Redux + Redux Toolkit | Global state management |
+| React Router v6 | Client-side routing |
+| Webpack 5 | Module bundling and dev server |
+| react-intl | Internationalization |
+| CKEditor 5 | Rich-text editing for course content |
+| Chart.js | Visualizations for statistics pages |
+
+Styling follows a strict Tailwind-first policy. MUI's `sx` prop, inline styles, and raw CSS are not used; all layout and visual styling is expressed through Tailwind utility classes.
+
+## Background jobs (Sidekiq)
+
+Rails enqueues background jobs to Redis. Sidekiq workers process these jobs asynchronously. Recurring jobs are scheduled with Sidekiq-Cron.
+
+| Job | Schedule | Purpose |
+|---|---|---|
+| `ConsolidatedItemEmailJob` | Every hour | Sends opening reminder emails for items about to become available |
+| Video statistics | Periodic | Aggregates video watch data for instructor analytics |
+| Read mark cleanup | Periodic | Removes stale read/unread records to keep the table lean |
+
+Sidekiq configuration is in `config/initializers/sidekiq.rb` and the schedule is defined in `config/schedule.yml`.
+
+## Data storage
+
+| Store | What it holds |
+|---|---|
+| PostgreSQL 16 | All application data: users, courses, submissions, grades, settings |
+| PGVector extension | Vector embeddings used by the RAG-Wise AI integration |
+| Redis | Sidekiq job queues and scheduling metadata |
+
+## Request lifecycle
+
+1. The user opens the React app in the browser.
+2. `react-oidc-context` checks for a valid session. If none exists, it redirects to Keycloak for login.
+3. Keycloak authenticates the user and redirects back with an access token.
+4. React stores the token and includes it as a `Bearer` token in the `Authorization` header of every API call.
+5. Rails receives the request, validates the JWT against Keycloak's public keys, resolves the tenant from the request hostname, and processes the request.
+6. For operations that require async processing (email delivery, statistics aggregation), Rails enqueues a Sidekiq job to Redis before returning the HTTP response.
+
+## Explore further
+
+<CardGroup cols={2}>
+  <Card title="Development setup" icon="terminal" href="/development/setup">
+    Detailed environment configuration and tooling setup for contributors.
+  </Card>
+  <Card title="Backend development" icon="server" href="/development/backend">
+    Rails conventions, model structure, and API patterns used in Coursemology.
+  </Card>
+  <Card title="Frontend development" icon="code" href="/development/frontend">
+    React component structure, styling guidelines, and state management patterns.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get the full stack running locally in a few steps.
+  </Card>
+</CardGroup>

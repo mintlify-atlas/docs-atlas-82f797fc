@@ -1,0 +1,137 @@
+---
+title: 'Scholaistic'
+description: 'Link your Coursemology course to a Scholaistic course to surface external assessments, track submissions, and embed AI assistants.'
+keywords: ['Scholaistic', 'external assessment', 'integration', 'AI assistant', 'course link']
+---
+
+Scholaistic is an external assessment platform that integrates with Coursemology through a secure course-linking mechanism. Once a Coursemology course is linked to a Scholaistic course, assessments defined in Scholaistic appear on your course's lesson plan, student submissions are tracked and synchronised, and AI assistants configured in Scholaistic can be embedded directly in the Coursemology interface.
+
+## Linking a course to Scholaistic
+
+Linking is a one-time authorisation flow that connects one Coursemology course to one Scholaistic course. Only course managers and owners can initiate the link.
+
+<Steps>
+  <Step title="Open Scholaistic settings">
+    Go to **Admin** in your course sidebar and select **Scholaistic**.
+  </Step>
+  <Step title="Initiate the link">
+    Click **Link course**. Coursemology generates an encrypted payload containing your course title, course URL, and a callback URL, then redirects you to the Scholaistic platform to complete the authorisation.
+  </Step>
+  <Step title="Authorise on Scholaistic">
+    On the Scholaistic side, select or confirm the Scholaistic course you want to link to. Scholaistic encrypts an integration key using a public key exchange and sends it back to Coursemology.
+  </Step>
+  <Step title="Confirmation">
+    Coursemology receives the integration key via the callback URL and stores it. The settings page now shows the linked Scholaistic course title and URL, confirming a successful connection.
+  </Step>
+</Steps>
+
+<Note>
+  The link authorisation URL expires after 10 minutes. If the flow times out, start again from step 2.
+</Note>
+
+<Warning>
+  Only one Scholaistic course can be linked to a Coursemology course at a time. Linking a new course requires unlinking the existing one first, which removes all synchronised Scholaistic assessments and submission data from Coursemology.
+</Warning>
+
+## Scholaistic assessments in the lesson plan
+
+After linking, Coursemology periodically synchronises assessment data from Scholaistic. Each published Scholaistic assessment is represented as a lesson plan item in the course. Synchronised fields include:
+
+- Title and description
+- Start and end dates (controlled entirely on the Scholaistic side)
+- Published status
+
+<Note>
+  Time bonus EXP is not supported for Scholaistic assessments. Because start and end dates are managed in Scholaistic, Coursemology cannot reliably calculate time-based bonuses. These fields are locked for Scholaistic assessment items.
+</Note>
+
+### Customising the assessments section title
+
+You can rename the label used for the Scholaistic assessments section in your course. In **Admin → Scholaistic**, update the **Assessments title** field and save.
+
+## Viewing and taking assessments
+
+Students access Scholaistic assessments through the course lesson plan or the dedicated Scholaistic assessments list. Clicking an assessment opens it inside an embedded frame served by the Scholaistic platform. Coursemology passes the student's identity to Scholaistic via a secure embed request so the student is automatically recognised.
+
+The embed request includes:
+
+- The student's name and email address
+- Their role in the course (`student`, `manager`, or `owner`)
+- The integration key for the linked course
+
+## Tracking submissions
+
+Coursemology synchronises submission data from Scholaistic so instructors can monitor progress without leaving the platform.
+
+| Submission field | Description |
+|---|---|
+| **Status** | The submission's current state as reported by Scholaistic (e.g. submitted, graded). |
+| **Grade** | The grade assigned on the Scholaistic side, synced to Coursemology. |
+| **Creator email** | The email of the student who made the submission, used to match records. |
+
+### Viewing all submissions
+
+In the Scholaistic assessments index, instructors can see aggregate submission counts per assessment. Clicking through to an assessment shows individual submission records. Each submission can be opened in the embedded Scholaistic interface for detailed review.
+
+## AI assistants
+
+Scholaistic can expose AI assistants that are embedded into the Coursemology interface. Coursemology fetches the list of published assistants (those with `activityType: assistant` and `isPublished: true`) from Scholaistic and displays them in the course.
+
+Students and instructors can open an assistant directly from within Coursemology. The assistant is rendered in an embedded frame, with the user's identity passed to Scholaistic in the same way as for assessments.
+
+Each assistant has a title and an optional sidebar title (`altTitle`) used for shorter navigation labels.
+
+## Unlinking a course from Scholaistic
+
+<Steps>
+  <Step title="Open Scholaistic settings">
+    Go to **Admin → Scholaistic** in your course.
+  </Step>
+  <Step title="Click Unlink course">
+    Click the **Unlink course** button on the settings page.
+  </Step>
+  <Step title="Confirm">
+    Coursemology will call the Scholaistic API to remove the link on the Scholaistic side, then delete all synchronised Scholaistic assessments and submissions from the Coursemology course. This action is irreversible.
+  </Step>
+</Steps>
+
+<Warning>
+  Unlinking permanently removes all Scholaistic assessment items and submission records from the Coursemology course. Student progress tracked via Coursemology conditions linked to Scholaistic assessments will also be affected. Export any data you need before unlinking.
+</Warning>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Who can link and unlink a Scholaistic course?">
+    Only course managers and owners can initiate or remove a course link. Teaching assistants and students do not have access to Scholaistic settings.
+  </Accordion>
+  <Accordion title="How often does Coursemology sync with Scholaistic?">
+    Coursemology sends a `lastSynced` timestamp with each assessment sync request. Scholaistic returns only the assessments and deletions that have changed since that timestamp, keeping syncs efficient. The exact sync frequency depends on the background job schedule configured for your instance.
+  </Accordion>
+  <Accordion title="Can a Scholaistic assessment be used as an unlock condition for other activities?">
+    Yes. Scholaistic assessments act as lesson plan items and can be used in Coursemology's conditions system. An activity can be unlocked once a student has a published submission for a given Scholaistic assessment.
+  </Accordion>
+  <Accordion title="What happens to student data when the course is unlinked?">
+    Coursemology deletes all synchronised Scholaistic assessment records and submissions from its own database and calls the Scholaistic API to remove the integration key. Data stored on the Scholaistic platform itself is not affected by unlinking.
+  </Accordion>
+  <Accordion title="Is the embed session secure?">
+    Yes. Each embed request is authenticated using the integration key negotiated during the course-linking flow. The key is never exposed to students. User identity is transmitted as part of a server-to-server API call, not via the browser.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+<CardGroup cols={2}>
+  <Card title="Assessments" icon="file-pen" href="features/assessments">
+    Learn how native Coursemology assessments work.
+  </Card>
+  <Card title="Lesson plan" icon="calendar" href="features/lesson-plan">
+    Understand how lesson plan items are organised.
+  </Card>
+  <Card title="Codaveri" icon="code" href="integrations/codaveri">
+    Auto-grade coding questions with the Codaveri AI evaluator.
+  </Card>
+  <Card title="RAG Wise" icon="brain" href="integrations/rag-wise">
+    Set up AI-powered knowledge retrieval for student Q&A.
+  </Card>
+</CardGroup>

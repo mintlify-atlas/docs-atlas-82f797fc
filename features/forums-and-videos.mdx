@@ -1,0 +1,157 @@
+---
+title: "Forums & Videos"
+description: "Run threaded discussion forums and embed video lectures with annotations and watch tracking in Coursemology."
+keywords: ["forums", "discussion", "topics", "posts", "videos", "annotations", "watch tracking", "subscriptions"]
+---
+
+Coursemology provides two complementary tools for asynchronous engagement: **forums** for threaded text discussion and **videos** for embedded lecture content with timestamp annotations. Both integrate with the course's notification system and lesson plan.
+
+---
+
+## Discussion forums
+
+Forums provide a shared space for students and staff to discuss course topics, ask questions, and share resources.
+
+### Forum structure
+
+Forums follow a three-level hierarchy:
+
+| Level | Description |
+|---|---|
+| **Forum** | A named discussion board within the course. A course can have multiple forums (e.g. "General", "Assignment Help", "Off-topic"). |
+| **Topic** | A thread within a forum. Topics have a title and an opening post. |
+| **Post** | A reply within a topic. Posts can be nested (threaded replies). |
+
+### Creating and managing forums
+
+<Steps>
+  <Step title="Create a forum">
+    Navigate to **Forums** in the course sidebar. Click **New Forum**, enter a **name**, and optionally add a description. Forums are ordered by creation date.
+  </Step>
+  <Step title="Enable auto-subscribe">
+    Toggle **Auto-subscribe students to new topics** on the forum. When enabled, all students are automatically subscribed to every new topic created in that forum, so they receive notifications without manually opting in.
+  </Step>
+  <Step title="Create a topic">
+    Inside a forum, click **New Topic**. Write the opening post and submit. The topic is immediately visible to all course members.
+  </Step>
+  <Step title="Reply to a topic">
+    Click **Reply** within a topic to add a post. Posts support rich text formatting. Any course member (student, TA, manager, owner) can post.
+  </Step>
+</Steps>
+
+<Tip>
+  Staff can **mark posts as answers** to indicate that a question has been resolved. This helps students quickly find authoritative responses in long threads.
+</Tip>
+
+### Forum subscriptions and notifications
+
+Subscriptions determine who receives email or in-system notifications when new posts appear.
+
+- **Forum-level subscription**: subscribe to all current and future topics in a forum. Useful for staff who want to monitor all discussion.
+- **Topic-level subscription**: subscribe to a single topic. Students are prompted to subscribe when they post.
+- **Auto-subscribe**: when the auto-subscribe setting is enabled on a forum, students are automatically subscribed to each new topic at the time the topic is created.
+
+To manage your subscriptions, click the **Subscribe/Unsubscribe** button on the forum or topic page. You can also manage subscriptions globally from your profile's email settings.
+
+<Note>
+  Email notifications for forums must be enabled in **Course Settings → Emails**. There are separate toggles for regular students and phantom students.
+</Note>
+
+### Forum statistics
+
+Each forum displays:
+- **Topic count**: total number of topics.
+- **Post count**: total posts across all topics.
+- **View count**: total topic views.
+- **Unread count**: topics with posts you have not read yet (personalized per user).
+
+---
+
+## Video lectures
+
+The Videos component lets educators embed video content directly in the course. Students watch videos through the Coursemology interface, which tracks watch progress and enables timestamped annotations.
+
+### Supported video sources
+
+Videos are embedded by URL. Coursemology supports:
+
+- **YouTube**: paste the YouTube URL. The video player uses the YouTube embed API.
+- **Local/direct video URLs**: link to a directly accessible video file.
+
+### Video tabs
+
+Videos are organized into **tabs** (similar to assessment tabs). A course starts with a default video tab. Additional tabs can be created from **Course Settings → Video Tabs** to group videos by topic, week, or module.
+
+### Adding a video
+
+<Steps>
+  <Step title="Go to Videos">
+    Click **Videos** in the course sidebar and select the appropriate tab.
+  </Step>
+  <Step title="Create a new video">
+    Click **New Video**, enter the **title**, paste the **video URL**, and set a **start date** (when students can access the video). Optionally set an **end date** and assign **base EXP**.
+  </Step>
+  <Step title="Publish">
+    Toggle **Published** to make the video visible to students. Unpublished videos appear only to staff.
+  </Step>
+</Steps>
+
+<Warning>
+  If you change the URL of a video that already has student submissions (watch sessions) or annotations, all associated watch data and annotations are deleted. This action cannot be undone.
+</Warning>
+
+### Video annotations
+
+Annotations allow anyone in the course to pin a comment to a specific timestamp in the video.
+
+<Tabs>
+  <Tab title="Creating an annotation">
+    While watching a video, pause at the relevant moment and click **Add Annotation** (or the annotation icon in the player). A text editor opens anchored to the current timestamp. Submit to save the annotation.
+
+    Annotations are visible to all course members at the same timestamp marker.
+  </Tab>
+  <Tab title="Viewing annotations">
+    Annotation markers appear on the video progress bar. Click a marker to jump to that timestamp and read the annotation. Threaded replies can be added to any annotation.
+  </Tab>
+  <Tab title="Staff moderation">
+    Staff can delete any annotation. Students can only delete their own annotations. This allows instructors to remove off-topic or inappropriate comments while preserving educational notes.
+  </Tab>
+</Tabs>
+
+### Watch tracking and submission
+
+Coursemology tracks each student's watch sessions to help staff understand engagement.
+
+- Every time a student watches part of a video, a **session** is recorded containing timestamped **events** (play, pause, seek, end).
+- The system calculates a **percent watched** metric per student per video by analyzing the portions of the video that were actually played.
+- Staff can view watch statistics per video: the number of students who have submitted a watch session and the average percentage watched.
+
+<Note>
+  A "submission" in the video context means the student has opened and watched the video at least partially. It is distinct from assessment submissions.
+</Note>
+
+### Video conditions
+
+Videos can be set as prerequisites for other content using the condition system:
+
+- Add a **Video condition** to an assessment or achievement to require students to have watched the video before accessing the gated content.
+- The Video condition type is currently disabled by default at the system level. Contact your instance administrator to have it activated if it is not available in your condition options.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Assessments" href="/features/assessments" icon="clipboard-list">
+    Assessments can use Forum Post Response questions that require students to participate in forums first.
+  </Card>
+  <Card title="Gamification" href="/features/gamification" icon="trophy">
+    Videos can carry EXP and be linked to achievement conditions.
+  </Card>
+  <Card title="Lesson plan" href="/features/lesson-plan" icon="calendar">
+    Videos appear as items in the lesson plan with their open and close dates.
+  </Card>
+  <Card title="Courses" href="/features/courses" icon="book-open">
+    Enable the Forums and Videos components in course settings.
+  </Card>
+</CardGroup>

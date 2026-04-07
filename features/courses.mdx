@@ -1,0 +1,177 @@
+---
+title: "Courses"
+description: "Create and manage courses, enroll students, organize materials, and configure course settings in Coursemology."
+keywords: ["courses", "enrollment", "materials", "announcements", "duplication", "roles", "settings"]
+---
+
+A course is the top-level container in Coursemology. Everything — assessments, videos, forums, experience points, and achievements — lives within a course. This page explains how to create and manage courses from both the educator and student perspective.
+
+## Creating a course
+
+<Steps>
+  <Step title="Open the courses list">
+    Navigate to your Coursemology instance's home page. Published courses are publicly listed. Click **New Course** (visible to administrators and instance managers).
+  </Step>
+  <Step title="Fill in course details">
+    Provide a **title** (required, up to 255 characters), optional **description**, a **start date**, and an **end date**. You can also upload a course **logo**.
+  </Step>
+  <Step title="Set visibility">
+    Toggle **Published** to make the course visible to non-members in the public course listing. Unpublished courses are only accessible to enrolled members and staff.
+
+    Toggle **Enrollable** to allow students to submit enrollment requests directly from the course listing.
+  </Step>
+  <Step title="Save the course">
+    Click **Create Course**. You are automatically assigned the **Owner** role. The course dashboard opens and you can begin configuring components.
+  </Step>
+</Steps>
+
+<Note>
+  A course's end date determines whether it appears under "current" or "completed" in listings. The end date does not automatically lock assessments or prevent access — that is controlled by individual assessment settings.
+</Note>
+
+---
+
+## Course enrollment
+
+Coursemology supports two enrollment modes, which can be used together.
+
+<Tabs>
+  <Tab title="Open enrollment (registration key)">
+    Enable open enrollment by generating a **registration key** in **Course Settings → Registration**. Share the key with students. Anyone who enters the key is enrolled immediately as a student without requiring staff approval.
+
+    Registration keys are alphanumeric codes up to 16 characters (e.g. `CaB3xR7qLm2`). You can regenerate or disable the key at any time.
+  </Tab>
+  <Tab title="Invite-only enrollment">
+    Invite specific users by email from **Course Settings → User Invitations**. Invited users receive an email with a link to join. You can set the role (student, teaching assistant, manager) in the invitation.
+
+    If **Enrollable** is turned off, the course does not accept enrollment requests and only invited users can join.
+  </Tab>
+  <Tab title="Enrollment requests">
+    When **Enrollable** is turned on, students can click **Request to Enroll** from the public course listing. Each request enters a **pending** state. Staff can approve or reject requests from **Course Settings → Enrollment Requests**.
+
+    Approved requests enroll the student immediately. Rejected requests cannot be re-submitted by the same user.
+  </Tab>
+</Tabs>
+
+---
+
+## User roles
+
+Every user in a course has exactly one role. Roles control what actions a user can take.
+
+| Role | Description |
+|---|---|
+| **Student** | Completes assessments, earns EXP, participates in forums, and watches videos. Cannot access staff-only views. |
+| **Teaching Assistant (TA)** | Grades submissions, provides feedback, and manages their assigned student groups. |
+| **Manager** | Full course management access: can edit course settings, manage all users, and configure components. Cannot delete the course. |
+| **Owner** | All permissions including course deletion. The creator of a course is automatically an owner. |
+
+<Tip>
+  A course can have multiple owners. Transfer ownership by promoting another manager to owner from **Course Users**.
+</Tip>
+
+---
+
+## Course materials
+
+Materials are files organized into folders. Students can browse and download them.
+
+<Steps>
+  <Step title="Navigate to Materials">
+    Go to **Materials** in the course sidebar. You see a folder tree starting from the root folder.
+  </Step>
+  <Step title="Create folders">
+    Click **New Folder** to organize content. Folders can be nested. Each assessment category also has a corresponding auto-created folder.
+  </Step>
+  <Step title="Upload files">
+    Inside any folder, click **Upload** to add files. Multiple files can be uploaded at once. Supported formats include documents, PDFs, images, and archives.
+  </Step>
+  <Step title="Manage visibility">
+    Folders and files can be published or unpublished. Unpublished items are hidden from students but remain accessible to staff.
+  </Step>
+</Steps>
+
+<Note>
+  Materials are also used by the RAG-Wise integration, which can index uploaded documents to answer student questions. See the [RAG-Wise integration guide](/integrations/rag-wise) for details.
+</Note>
+
+---
+
+## Course announcements
+
+Announcements appear on the course dashboard and are useful for time-sensitive notices.
+
+- Create an announcement from **Announcements → New Announcement**.
+- Set a **start time** and **end time** to control the window during which the announcement is shown as active on the dashboard.
+- Announcements outside their active window remain visible in the announcements archive.
+- Students receive an email notification when a new announcement is published (if email notifications are enabled for announcements in course settings).
+
+---
+
+## Duplicating a course
+
+Course duplication lets you re-use an existing course for a new semester without manually recreating every assessment, video, or survey.
+
+<Steps>
+  <Step title="Initiate duplication">
+    Go to **Course Settings → Duplicate Course** (available to owners and managers). Select the destination instance if your Coursemology installation has multiple instances.
+  </Step>
+  <Step title="Configure duplication options">
+    Choose whether to:
+    - Shift all dates forward by the difference between the old and new course start dates.
+    - Unpublish all items in the duplicated course so you can review before making them visible to students.
+  </Step>
+  <Step title="Run duplication">
+    Click **Duplicate**. Duplication runs as a background job. You will receive a notification when the new course is ready.
+  </Step>
+</Steps>
+
+<Warning>
+  Duplication copies course content (assessments, videos, surveys, achievements, materials) but does **not** copy student enrollment, submissions, or grades from the original course.
+</Warning>
+
+---
+
+## Course settings and component toggles
+
+Each course can independently enable or disable built-in components. Navigate to **Course Settings → Components** to see the full list.
+
+<AccordionGroup>
+  <Accordion title="Assessment settings">
+    - **Show public test case output**: Whether students see the output from public test cases after auto-grading.
+    - **Show stdout/stderr**: Whether standard output and error streams are shown for programming submissions.
+    - **Allow randomization**: Enables randomized question assignment for supported assessments.
+    - **Allow MRQ options randomization**: Randomizes the order of multiple-response question options for each student.
+    - **Programming max time limit**: Sets the maximum CPU time allowed per programming submission (default 30 seconds).
+  </Accordion>
+  <Accordion title="Timeline settings">
+    - **Default timeline algorithm**: Determines whether personal timelines use a fixed schedule or adapt to each student's pace. Options are `fixed` (all students share the same schedule) and self-directed modes.
+    - **Advance start duration**: The number of days in advance that students on self-directed timelines can access upcoming items.
+  </Accordion>
+  <Accordion title="Gamification settings">
+    - Toggle the **Gamification** component to enable or disable EXP, levels, achievements, and the leaderboard for the entire course.
+  </Accordion>
+  <Accordion title="Email notification settings">
+    - Per-component email toggles for announcements, assessment openings/closings, survey openings, video openings, and forum activity.
+    - Separate toggles for regular students and phantom (test) students.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Assessments" href="/features/assessments" icon="clipboard-list">
+    Create and manage assessments, question types, and the submission grading workflow.
+  </Card>
+  <Card title="Lesson plan" href="/features/lesson-plan" icon="calendar">
+    Organize course content on a timeline with milestones, personal timelines, and reference schedules.
+  </Card>
+  <Card title="Gamification" href="/features/gamification" icon="trophy">
+    Configure EXP, levels, achievements, and the leaderboard to motivate students.
+  </Card>
+  <Card title="Course settings (admin)" href="/admin/course-settings" icon="gear">
+    Instance-level defaults and administrative overrides for course configuration.
+  </Card>
+</CardGroup>

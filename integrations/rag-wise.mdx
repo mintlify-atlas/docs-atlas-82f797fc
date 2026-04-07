@@ -1,0 +1,165 @@
+---
+title: 'RAG Wise'
+description: 'Index course materials and forum discussions so an AI assistant can answer student questions based on your course content.'
+keywords: ['RAG Wise', 'AI assistant', 'knowledge retrieval', 'course materials', 'forum', 'embeddings']
+---
+
+RAG Wise is an AI-powered knowledge retrieval system built into Coursemology. It indexes your course content — uploaded files, folders, and forum discussions — and uses that index to answer student questions with responses grounded in your actual course materials. The assistant operates inside course forums: when a student posts a question, RAG Wise retrieves the most semantically relevant content from the knowledge base and generates a contextual reply.
+
+## How RAG Wise works
+
+RAG Wise uses a retrieval-augmented generation (RAG) approach:
+
+1. Course materials and forum discussions are chunked into smaller segments and embedded as vectors.
+2. When a student asks a question in a forum, RAG Wise searches the vector index for the most relevant chunks from both course materials and past discussions.
+3. An LLM generates a response grounded in those retrieved chunks and posts it as an AI-generated reply.
+
+The assistant uses two retrieval tools simultaneously — one for course materials and one for forum discussions — so answers can draw on both document content and prior community knowledge.
+
+## Enabling RAG Wise for a course
+
+<Steps>
+  <Step title="Open course administration">
+    Go to your course and select **Admin** in the sidebar.
+  </Step>
+  <Step title="Open RAG Wise settings">
+    Choose **RAG Wise** from the admin settings menu.
+  </Step>
+  <Step title="Enable the component">
+    Toggle the RAG Wise component on. The settings page will expand to show response workflow and roleplay options.
+  </Step>
+  <Step title="Configure response settings">
+    Choose a **response workflow** that determines how the AI formulates answers, and optionally set a **roleplay** character persona for the assistant.
+  </Step>
+  <Step title="Save">
+    Save the settings. RAG Wise is now active for the course. Index content in the tabs below before the assistant can answer questions.
+  </Step>
+</Steps>
+
+<Note>
+  RAG Wise requires an OpenAI-compatible LLM and embedding service to be configured at the instance level. Contact your instance administrator if the RAG Wise option does not appear in your admin menu.
+</Note>
+
+## Indexable content types
+
+RAG Wise can retrieve content from three sources. Each source is managed separately in the RAG Wise settings.
+
+### Course materials
+
+Supported file formats for indexing:
+
+| Format | Extension |
+|---|---|
+| PDF documents | `.pdf` |
+| Plain text | `.txt` |
+| Word documents | `.docx` |
+| Jupyter notebooks | `.ipynb` |
+
+Files in other formats uploaded to the course Materials area are visible to students but will not be indexed by RAG Wise.
+
+When indexing a file, RAG Wise splits its text into overlapping chunks (up to 800 tokens each, with a 160-token overlap) and generates an embedding for each chunk using the `text-embedding-ada-002` model. For Jupyter notebooks, all markdown, code, and raw cells are extracted and concatenated before chunking.
+
+### Forum discussions
+
+Past forum discussions from parent courses can be imported into the RAG Wise knowledge base. Once imported, the posts — including their author roles (Teaching Staff, Student, or AI-generated) — are available for semantic retrieval.
+
+RAG Wise also processes image attachments in forum posts: it generates a text caption for each image using vision capabilities, and that caption is included in the retrieved context.
+
+### Course data from parent courses
+
+When a course is duplicated from a parent course, RAG Wise can access materials and forums from those parent courses for indexing. This is useful for reusing an established knowledge base across course iterations without re-uploading content.
+
+## Indexing course materials
+
+<Steps>
+  <Step title="Open RAG Wise settings">
+    Go to **Admin → RAG Wise** in your course.
+  </Step>
+  <Step title="Browse materials">
+    Open the **Materials** tab to see all indexable files currently uploaded to the course. The list shows only files with supported extensions (`.pdf`, `.txt`, `.docx`, `.ipynb`).
+  </Step>
+  <Step title="Select and index">
+    Select the files or folders you want to add to the knowledge base and trigger indexing. Coursemology processes each file asynchronously.
+  </Step>
+</Steps>
+
+<Tip>
+  Organise your materials into folders before indexing. The **Folders** tab in RAG Wise settings lets you index all files in a folder at once.
+</Tip>
+
+## Importing forum discussions
+
+<Steps>
+  <Step title="Open the Forums tab">
+    In **Admin → RAG Wise**, open the **Forums** tab. This lists forums from all parent courses that are accessible to you.
+  </Step>
+  <Step title="Select forums to import">
+    Each forum shows its current import status (`not_imported`, or a workflow state if previously imported). Select the forums whose discussions you want to include in the knowledge base.
+  </Step>
+  <Step title="Start import">
+    Click **Import**. Coursemology queues a background job to extract, chunk, and embed all posts in the selected forums. You can track progress via the job status indicator.
+  </Step>
+</Steps>
+
+<Warning>
+  Importing large forums with many posts can take several minutes. The assistant will not use those discussions until the import job completes.
+</Warning>
+
+### Removing imported discussions
+
+If you need to remove a forum's discussions from the knowledge base — for example, if the content is outdated — select the forum in the Forums tab and click **Remove imported discussions**. This deletes the indexed embeddings for that forum from the course's knowledge base.
+
+## Managing the knowledge base
+
+The **Courses** tab in RAG Wise settings lists parent courses and indicates whether you have manager or owner access to each. This determines which parent-course content you are authorised to import.
+
+Use the Materials, Folders, and Forums tabs to audit what content is currently indexed. Remove stale or incorrect content before students interact with the assistant to avoid misleading answers.
+
+## How the AI assistant responds
+
+When a student posts in a forum topic where RAG Wise is active:
+
+1. The question text (and topic title) are sent to both retrieval tools simultaneously.
+2. The course materials tool searches the vector index for the closest matching chunks, optionally filtering by filename if the student referenced a specific document.
+3. The forum discussions tool searches embedded past posts for semantically similar prior questions and answers.
+4. Both sets of results are provided as context to the LLM, which generates a grounded response.
+5. The response is posted as an AI-generated reply in the forum topic.
+
+If the student's question references a material by name that cannot be found, the assistant notifies the student that the named file does not exist and falls back to a general search across all indexed materials.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can students tell when a reply is AI-generated?">
+    Yes. Posts created by RAG Wise are marked with an `is_ai_generated` flag and are attributed to "System AI Response" in the discussion extraction context. The forum display distinguishes AI replies from instructor and student replies.
+  </Accordion>
+  <Accordion title="What happens if a student attaches an image to their question?">
+    RAG Wise uses vision capabilities to generate a text description of the image, which is included alongside the question text when querying the knowledge base. Only the first attached image in a post is processed in the current implementation.
+  </Accordion>
+  <Accordion title="Can I index materials from the current course as well as parent courses?">
+    Yes. The Materials and Folders tabs show content from the current course. Forums from parent courses (accessible via course duplication lineage) appear in the Forums tab.
+  </Accordion>
+  <Accordion title="What file formats are not supported?">
+    Any file format other than `.pdf`, `.txt`, `.docx`, and `.ipynb` is not indexed. Common formats such as `.pptx`, `.xlsx`, `.zip`, and image files (`.png`, `.jpg`) are not supported for direct indexing. You can convert slides or spreadsheets to PDF before uploading them if you want their content available to the assistant.
+  </Accordion>
+  <Accordion title="Does indexing run automatically when new materials are uploaded?">
+    No. Indexing is triggered manually from the RAG Wise settings page. After uploading new course materials, return to Admin → RAG Wise to index the new files.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+<CardGroup cols={2}>
+  <Card title="Forums and videos" icon="comments" href="features/forums-and-videos">
+    Learn how forums work in Coursemology.
+  </Card>
+  <Card title="Codaveri" icon="code" href="integrations/codaveri">
+    Auto-grade coding questions with the Codaveri AI evaluator.
+  </Card>
+  <Card title="Course settings" icon="gear" href="admin/course-settings">
+    Manage other course-level component settings.
+  </Card>
+  <Card title="Scholaistic" icon="graduation-cap" href="integrations/scholaistic">
+    Integrate an external assessment platform with your course.
+  </Card>
+</CardGroup>
